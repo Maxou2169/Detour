@@ -20,8 +20,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-from yourapp.models import Point
-
-point = Point(latitude=40.7128, longitude=-74.0060)
-point.save()

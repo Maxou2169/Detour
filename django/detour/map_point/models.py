@@ -21,7 +21,7 @@ class PriceInformations(EmbeddedDocument):
     currency = StringField()
 
 class LocationInformations(EmbeddedDocument):
-    coordinates = GeoPointField()
+    coordinates = PointField()
     address = StringField()
 
 class Review(EmbeddedDocument):
