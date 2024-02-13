@@ -11,8 +11,9 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 from pathlib import Path
-from urllib.parse import quote_plus
 from mongoengine import connect
+import os
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -75,10 +76,7 @@ WSGI_APPLICATION = 'detour.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-password = "Q6.GJRQW:KEQ:8d"
-escaped_password = quote_plus(password)
-
-connect(db="MA_BASE_DE_DONNEES", host=f"mongodb+srv://Ethan:ethan123@cluster0.6iktivc.mongodb.net", retryWrites=True, w="majority")
+connect(host=os.environ["MONGO_URI"])
 
 
 # Password validation
