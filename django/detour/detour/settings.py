@@ -78,7 +78,7 @@ WSGI_APPLICATION = 'detour.wsgi.application'
 password = "Q6.GJRQW:KEQ:8d"
 escaped_password = quote_plus(password)
 
-connect(db="MA_BASE_DE_DONNEES", host=f"mongodb+srv://Maxence:{escaped_password}@cluster0.6iktivc.mongodb.net", retryWrites=True, w="majority")
+connect(db="MA_BASE_DE_DONNEES", host=f"mongodb+srv://Ethan:ethan123@cluster0.6iktivc.mongodb.net", retryWrites=True, w="majority")
 
 
 # Password validation
