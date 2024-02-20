@@ -23,8 +23,8 @@ def validation_list_not_empty(v):
 class TimeInfos(EmbeddedDocument):
     validFrom = DateField()
     validThrough = DateField()
-    opens = DateTimeField()
-    closes = DateTimeField()
+    opens = TimeField()
+    closes = TimeField()
     dayOfWeek = ListField(StringField())
 
 class ContactInfos(EmbeddedDocument):

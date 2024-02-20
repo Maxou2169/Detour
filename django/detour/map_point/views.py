@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, HttpRequest, HttpResponseBadRequest
-from .models import *
+from detour.models import *
 from django.contrib.gis.geos import Point
 
 def index(request):
@@ -28,5 +28,3 @@ def get_points_in_circle(request: HttpRequest):
         serialized_data.append(data_point_dict)
     ma_variable_a_retourner = {"results": serialized_data}
     return JsonResponse(ma_variable_a_retourner)
-    
-   
