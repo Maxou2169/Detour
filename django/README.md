@@ -9,6 +9,7 @@ Installer gdal sous Manjaro
 
 ## Endpoints Documentation
 
-- `/address_autocomplete` : Faire compléter l'addresse
- - `/address_autocomplete` : GET PARAM `addr` retourne JSON directement issu de l'API de la BAN
-- `/routing` : Obtenir des itinéraires, des tracés
+- `/address_autocomplete` : API Endpoints to complete the addresses
+ - `/address_autocomplete/proxy` : GET PARAM `addr` retruns a JSON as-is from the BAN API
+ - `/address_autocomplete/proxy` : GET PARAM `addr` returns a JSON `{coordinates: [long, lat]}`
+- `/routing` : Getting itineraries
