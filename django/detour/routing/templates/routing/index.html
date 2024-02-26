@@ -1,0 +1,40 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="">
+    </script>
+    <script defer src="{% static "routing/js/draw_map_geojson.js" %}"></script>
+    <title>Détour - </title>
+    <a id="__backend_url" href="{% url 'get_itinerary_bounding_box' %}" /></a>
+</head>
+<body>
+
+<section>
+    <label for="latitude">Latitude:</label>
+    <input type="text" id="x1" name="latitude" value="45.7561061948522" required>
+
+    <label for="longitude">Longitude:</label>
+    <input type="text" id="y1" name="longitude" value="4.818148885777764" required>
+
+    <label for="latitude">Latitude:</label>
+    <input type="text" id="x2" name="latitude" value="45.758501992719566" required>
+
+    <label for="longitude">Longitude:</label>
+    <input type="text" id="y2" name="longitude" value="4.814811132071068" required>
+
+    <label for="radius">Rayon:</label>
+    <input type="text" id="radius" name="radius" value="200" required>
+
+    <button id="send">Envoyer</button>
+    
+    <div id="map" style="height: 400px;"></div>
+</section>
