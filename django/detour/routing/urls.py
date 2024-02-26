@@ -4,6 +4,6 @@ from . import views
 
 urlpatterns = [
     path("", views.index, name="index"),
-    path("itinerary", views.get_itinerary_index, name="get_itinerary_index"),
-    path("itinerary_bounding_box", views.get_itinerary_bounding_box, name="get_itinerary_bounding_box")
+    path("itinerary_bounding_box", views.get_itinerary_bounding_box, name="get_itinerary_bounding_box"),
+    path("request", views.get_points_in_circle, name="request")
 ]

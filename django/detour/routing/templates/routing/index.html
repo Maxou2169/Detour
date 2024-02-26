@@ -14,7 +14,7 @@
     </script>
     <script defer src="{% static "routing/js/draw_map_geojson.js" %}"></script>
     <title>Détour - </title>
-    <a id="__backend_url" href="{% url 'get_itinerary_index' %}" /></a>
+    <a id="__backend_url" href="{% url 'get_itinerary_bounding_box' %}" /></a>
 </head>
 <body>
 
@@ -31,7 +31,7 @@
     <label for="longitude">Longitude:</label>
     <input type="text" id="y2" name="longitude" value="4.814811132071068" required>
 
-    <label for="radius">Longitude:</label>
+    <label for="radius">Rayon:</label>
     <input type="text" id="radius" name="radius" value="200" required>
 
     <button id="send">Envoyer</button>
