@@ -1,4 +1,20 @@
 from mongoengine import *
+import datetime
+
+class TimeField(DateTimeField):
+    '''
+        On créé un type spécial qui est stocké comem du temps en plus de l'epoch
+    '''
+    def validate(self, value):
+        if not isinstance(value, datetime.datetime):
+            self.error('TimeField can only accept datetime.time')
+    
+    def to_mongo(self, value : datetime.time) -> datetime.datetime:
+        return datetime.datetime(1970, 1, 1, value.hour, value.minute, value.second, value.microsecond)
+    
+    def to_python(self, value : datetime.datetime) -> datetime.time:
+        return datetime.time(value.hour, value.minute, value.second, value.microsecond)
+
 
 def validation_list_not_empty(v):
     if v is None or len(v) == 0:
@@ -7,8 +23,8 @@ def validation_list_not_empty(v):
 class TimeInfos(EmbeddedDocument):
     validFrom = DateField()
     validThrough = DateField()
-    opens = DateTimeField()
-    closes = DateTimeField()
+    opens = TimeField()
+    closes = TimeField()
     dayOfWeek = ListField(StringField())
 
 class ContactInfos(EmbeddedDocument):
