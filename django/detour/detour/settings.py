@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'corsheaders',
     'map_point',
-    'autocomplete_address'
+    'autocomplete_address',
     'routing'
 ]
 
