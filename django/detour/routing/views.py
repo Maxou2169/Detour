@@ -84,7 +84,7 @@ def get_itinerary_bounding_box(request: HttpRequest) -> HttpResponse:
         return JsonResponse({'error': 'Invalid request method, try using GET'}, status=405)
 
     # Vérifier si toutes les clés nécessaires sont présentes dans la requête
-    if not all([attribute in request.GET for attribute in ['start_lat', 'start_long', 'end_lat', 'end_long']]):
+    if not all([attribute in request.GET for attribute in ['start_lat', 'start_long', 'end_lat', 'end_long', 'rad']]):
         return JsonResponse({'error': 'Invalid request, missing start or end'}, status=400)
 
     try:
@@ -94,29 +94,31 @@ def get_itinerary_bounding_box(request: HttpRequest) -> HttpResponse:
             [float(request.GET['end_long']), float(request.GET['end_lat'])]
         ])
 
-        radius = float(request.GET['rad'])
-
-        radiusInDegrees = (radius / 2) / 111000
-
-        # Extraire les points de l'itinéraire
-        route_points = itinerary['waypoints']
-
-        # Créer un objet LineString avec les points
-        route_line = shapely.LineString(route_points).buffer(radiusInDegrees)
-
-        # Créer un GeoJSON Feature pour l'itinéraire
-        route_feature = geojson.Feature(geometry=geojson.LineString(route_points), properties={"type": "itinerary"})
-
-        # Créer un GeoJSON Feature pour la bounding box
-        bounding_box_feature = geojson.Feature(geometry=route_line, properties={"type": "bounding"})
-
-        # Créer un GeoJSON FeatureCollection avec les deux features
-        feature_collection = geojson.FeatureCollection([route_feature, bounding_box_feature])
-
-        return JsonResponse(feature_collection, safe=False)
-
-    except RouterApiError:
+    except:
         return JsonResponse({'error': 'Invalid request, could not get directions, maybe check the coordinates'}, status=500)
+
+    radius = float(request.GET['rad'])
+    radiusInDegrees = (radius / 2) / 111000
+
+    # Extraire les points de l'itinéraire
+    route_points = itinerary['waypoints']
+    route_points_db_search = [(lat, long) for long, lat in route_points]
+    # Notre polygone englobant
+    englobing_polygon : shapely.Polygon = shapely.LineString(route_points).buffer(radiusInDegrees)
+    englobing_polygon_db_search : shapely.Polygon = shapely.LineString(route_points_db_search).buffer(radiusInDegrees)
+
+    polygon_outer_bounds = shapely.get_coordinates(englobing_polygon_db_search.exterior).tolist()
+    datapoints_in_polygon = DataPoint.objects(location__coordinates__geo_within_polygon=polygon_outer_bounds)
+    
+    # Bien penser que dans un datapoint, les coordonnées sont stockées en (lat, long) et que les GeoJSON les veulent en long/lat notamment
+
+    # Créer les features GeoJSON
+    route_feature = geojson.Feature(geometry=geojson.LineString(route_points), properties={"type": "itinerary"})
+    bounding_box_feature = geojson.Feature(geometry=englobing_polygon, properties={"type": "bounding"})
+    feature_collection = geojson.FeatureCollection([route_feature, bounding_box_feature])
+
+    return JsonResponse(feature_collection, safe=False)
+
 
 def get_points_in_circle(request: HttpRequest):
     if request.method != "GET":
