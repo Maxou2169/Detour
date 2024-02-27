@@ -7,6 +7,10 @@ name = "pypi"
 django = "*"
 mongoengine = "*"
 django-cors-headers = "*"
+routingpy = "*"
+geojson = "*"
+rdp = "*"
+shapely = "*"
 
 [dev-packages]
 

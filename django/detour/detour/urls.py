@@ -20,5 +20,6 @@ from django.urls import include, path
 urlpatterns = [
     path("map_point/", include("map_point.urls")),
     path("autocomplete_address/", include("autocomplete_address.urls")),
+    path("routing/", include("routing.urls")),
     path("admin/", admin.site.urls),
 ]

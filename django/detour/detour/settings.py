@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'map_point',
     'autocomplete_address'
+    'routing'
 ]
 
 MIDDLEWARE = [
