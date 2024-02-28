@@ -21,5 +21,5 @@ urlpatterns = [
     path("map_point/", include("map_point.urls")),
     path("autocomplete_address/", include("autocomplete_address.urls")),
     path("routing/", include("routing.urls")),
-    path("admin/", admin.site.urls),
+    path("search_points/", include("search_points.urls")),
 ]

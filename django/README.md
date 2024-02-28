@@ -21,4 +21,4 @@ Installer gdal sous Manjaro
 
 ### The Query Object
 
-A JSON document, with
+A JSON document, to be determined later
