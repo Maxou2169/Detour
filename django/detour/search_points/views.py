@@ -22,6 +22,29 @@ def list_depth(l : list) -> int:
     else:
         return 0
 
+def _parse_criterias_to_query(criterias : dict) -> dict:
+    '''
+        Given the JSON document of criterias, returns a dict that can be used to filter the points
+    '''
+
+    query = dict()
+    if "estimated_duration" in criterias:
+        query["criterias__estimated_duration__lte"] = criterias["estimated_duration"]["to"] if "to" in criterias["estimated_duration"] else 65535
+        query["criterias__estimated_duration__gte"] = criterias["estimated_duration"]["from"] if "from" in criterias["estimated_duration"] else 0
+    
+    if "age_category" in criterias:
+        query["criterias__age_category__in"] = [AgeEnum(value) for value in criterias["age_category"]]
+    
+    if "tags" in criterias:
+        query["criterias__simplified_tag__in"] = [SimplfiedTagsEnum(value) for value in criterias["tags"]]
+    
+    if "price" in criterias:
+        query["prices__min_price__lte"] = criterias["price"]["to"] if "to" in criterias["price"] else 65535
+        query["prices__max_price__gte"] = criterias["price"]["from"] if "from" in criterias["price"] else 0
+    
+    return query
+
+
 def search(request : HttpRequest) -> JsonResponse:
     '''
         Search for points in the database.
@@ -68,4 +91,5 @@ def search(request : HttpRequest) -> JsonResponse:
     else:
         return JsonResponse({"error": "Invalid geometry, check whether it is a Point or a Polygon"}, status=400)
     
-    return JsonResponse([_serialize_point_to_json(x) for x in DataPoint.objects(**geospatial_selector)], safe=False, status=200)
+    query_parameters : dict = geospatial_selector | _parse_criterias_to_query(request_content["criterias"])
+    return JsonResponse([_serialize_point_to_json(x) for x in DataPoint.objects(**query_parameters)], safe=False, status=200)
