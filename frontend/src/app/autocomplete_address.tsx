@@ -23,12 +23,13 @@ const AutoCompleteAddressComponent = ({className, addresses, setAddresses}) => {
     };
     
 
+    
     return (
         <div>
             <input list={randomID} placeholder="Entrez une adresse..." className={className} value={inputAddress} onChange={e => updateAddress(e.target.value)}/>
             <datalist id={randomID} onChange={e => updateAddress(e.target.value)}>
                 {addresses?.map((address, index) => 
-                    <option value={address} key={index}>{address}</option>
+                    <option key={index} value={address.label}>{address.label} ({address.coordinates.join(', ')})</option>
                 )}
             </datalist>
         </div>
