@@ -21,4 +21,17 @@ Installer gdal sous Manjaro
 
 ### The Query Object
 
-A JSON document, to be determined later
+It obeys to the following specification
+```json
+{
+    estimated_duration: {from: #int default 0#, to: #int default 65535#},
+    age_category: ["baby", "child", "adult"] | "baby",
+    tags: ["restaurant", "hotel", "sport"]
+    price: {from: #int default 0#, to: #int default 65535#}
+    interest: {from: #float default 0#,to: #float default 1#}
+}
+```
+
+If `age_category` is a string, it will send every one inferior to it (`"child"` will be converted to `["baby", "senior", "child"]`).
+`tags` are a whitelist.
+`interest` shall not be proposed to the user, it is simply meant to be used over zooms or things like that.
