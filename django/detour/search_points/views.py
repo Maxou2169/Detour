@@ -22,26 +22,50 @@ def list_depth(l : list) -> int:
     else:
         return 0
 
-def _parse_criterias_to_query(criterias : dict) -> dict:
+def _enum_value_before(value : str, enum : Enum) -> bool:
     '''
-        Given the JSON document of criterias, returns a dict that can be used to filter the points
+        For A, B, C in an enum, in that order
+        _enum_value_after(A, enum) -> [A, B, C]
+        _enum_value_after(B, enum) -> [B, C]
+    '''
+    terms = list(enum)
+    try:
+        index = terms.index(value)
+        return terms[:index]
+    except ValueError:
+        return []
+
+
+def _parse_criterias_to_query(criterias: dict) -> Q:
+    '''
+    Given the JSON document of criterias, returns a dict that can be used to filter the points
     '''
 
-    query = dict()
+    query = Q()
+
     if "estimated_duration" in criterias:
-        query["criterias__estimated_duration__lte"] = criterias["estimated_duration"]["to"] if "to" in criterias["estimated_duration"] else 65535
-        query["criterias__estimated_duration__gte"] = criterias["estimated_duration"]["from"] if "from" in criterias["estimated_duration"] else 0
-    
+        query &= Q(criterias__estimated_duration__lte=criterias["estimated_duration"].get("to", 65535))
+        query &= Q(criterias__estimated_duration__gte=criterias["estimated_duration"].get("from", 0))
+
     if "age_category" in criterias:
-        query["criterias__age_category__in"] = [AgeEnum(value) for value in criterias["age_category"]]
-    
+        if isinstance(criterias["age_category"], list):
+            query &= Q(criterias__age_category__in=[AgeEnum(value) for value in criterias["age_category"]])
+        else:
+            query &= Q(criterias__age_category=_enum_value_before(criterias["age_category"], AgeEnum))
+
     if "tags" in criterias:
-        query["criterias__simplified_tag__in"] = [SimplfiedTagsEnum(value) for value in criterias["tags"]]
-    
+        query &= Q(criterias__simplified_tag__in=[SimplfiedTagsEnum(value) for value in criterias["tags"]])
+
     if "price" in criterias:
-        query["prices__min_price__lte"] = criterias["price"]["to"] if "to" in criterias["price"] else 65535
-        query["prices__max_price__gte"] = criterias["price"]["from"] if "from" in criterias["price"] else 0
+        price_query = Q(prices__exists=False) | \
+            (Q(prices__min_price__lte=criterias["price"].get("to", 65535)) & \
+            Q(prices__max_price__gte=criterias["price"].get("from", 0)))
+        query &= price_query
     
+    if "interest" in criterias:
+        query &= Q(criterias__numerical_interest__lte=criterias["interest"].get("to", 1.0))
+        query &= Q(criterias__numerical_interest__gte=criterias["interest"].get("from", 0))
+
     return query
 
 
@@ -80,16 +104,16 @@ def search(request : HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Invalid criterias"}, status=400)
     
     # Now we begin the important work
-    geospatial_selector : dict = dict()
+    geospatial_query : Q = Q()
     if isinstance(request_geometry, geojson.Point):
-        geospatial_selector = {"location__coordinates__geo_within_center": [request_geometry["coordinates"], _meters_to_degrees(radius)]}
+        geospatial_query = Q(location__coordinates__geo_within_center=[request_geometry["coordinates"], _meters_to_degrees(radius)])
     elif isinstance(request_geometry, geojson.Polygon):
         if list_depth(request_geometry["coordinates"]) >=3:
             # In some cases we have [[[],[],[]]] instead of [[],[],[]]
             request_geometry["coordinates"] = request_geometry["coordinates"][0]
-        geospatial_selector = {"location__coordinates__geo_within_polygon": request_geometry["coordinates"]}
+        geospatial_query = Q(location__coordinates__geo_within_polygon=request_geometry["coordinates"])
     else:
         return JsonResponse({"error": "Invalid geometry, check whether it is a Point or a Polygon"}, status=400)
     
-    query_parameters : dict = geospatial_selector | _parse_criterias_to_query(request_content["criterias"])
-    return JsonResponse([_serialize_point_to_json(x) for x in DataPoint.objects(**query_parameters)], safe=False, status=200)
+    query : Q = geospatial_query & _parse_criterias_to_query(request_content["criterias"])
+    return JsonResponse([_serialize_point_to_json(x) for x in DataPoint.objects(query)], safe=False, status=200)
