@@ -12,12 +12,16 @@ export default function Itineraire(){
     const [cacheTroisiemeBouton, setCacheTroisiemeBouton] = useState(false);
     const [inputAddress, setInputAddress] = useState("");
     const [addresses, setAddresses] = useState([]);
+    const [addressesTab, setAddressesTab] =useState([]);
+    console.log("Contenu de addressesTab :", addressesTab);
+
+
     if(!cachePremierBouton){
         return(
             <div>
-            <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses}/>
+            <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses} addressesTab={addressesTab} setAddressesTab={setAddressesTab}/>
             <BoutonPlus cacheBouton={(cachePremierBouton)} setCacheBouton={setCachePremierBouton} className="" addresses={addresses} setAddresses={setAddresses}/>
-            <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses}/>
+            <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses} addressesTab={addressesTab} setAddressesTab={setAddressesTab}/>
             <BoutonGo/>
             </div>
             
@@ -26,11 +30,11 @@ export default function Itineraire(){
     else{
         return(
             <div>
-                <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses}/>
+                <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses} addressesTab={addressesTab} setAddressesTab={setAddressesTab}/>
                 <BoutonPlus cacheBouton={(cacheSecondBouton)} setCacheBouton={setCacheSecondBouton} className="" addresses={addresses} setAddresses={setAddresses}/>
-                <div><AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses}/><Croix setState={setCachePremierBouton}/></div>
+                <div><AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses} addressesTab={addressesTab} setAddressesTab={setAddressesTab}/><Croix setState={setCachePremierBouton}/></div>
                 <BoutonPlus cacheBouton={(cacheTroisiemeBouton)} setCacheBouton={setCacheTroisiemeBouton} className="" addresses={addresses} setAddresses={setAddresses}/>
-                <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses}/>
+                <AutoCompleteAddressComponent className="" addresses={addresses} setAddresses={setAddresses} addressesTab={addressesTab} setAddressesTab={setAddressesTab}/>
                 <BoutonGo/>
             </div>
         )
