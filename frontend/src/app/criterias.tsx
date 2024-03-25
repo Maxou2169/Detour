@@ -1,146 +1,103 @@
 // @ts-nocheck
-'use client'
-import React, { useState } from "react";
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+"use client";
+import React, { useState, useEffect } from "react";
 import MultiRangeSlider from "./multiRangeSlider/multiRangeSlider";
 
-const CriteriasComponent = ({ className }) => {
+const CriteriasComponent = ({ className , onChange }) => {
+  const [dureeMin, setDureeMin] = useState("0");
+  const [dureeMax, setDureeMax] = useState("2400");
+  const [categorie, setCategorie] = useState("baby");
+  const [tag, setTag] = useState([]);
+  const [prix, setPrix] = useState({ min: 0, max: 2400 });
 
-    const [duree, setDuree] = useState({ min: 0, max: 2400 });
-    const [categorie, setCategorie] = useState("");
-    const [tag, setTag] = useState("");
-    const [prix, setPrix] = useState({ min: 0, max: 2400 });
+  const handleCategorieChange = (event) => {
+    setCategorie(event.target.value);
+    generateCriterias();
+  };
 
-    const [latitude, setLatitude] = useState('45.743022597798166');
-    const [longitude, setLongitude] = useState('4.862549288366309');
-
-    const afficher = (lat,long,i,zoom) => {
-
-        if(i == undefined) {
-          lat = latitude;
-          long = longitude;
-          zoom = 13;
-        }
-        const latitudeF = parseFloat(lat);
-        const longitudeF = parseFloat(long);
-    
-        const map = L.map('map').setView([latitudeF, longitudeF], zoom);
-    
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-    
-        const tileSize = 256; // Taille en pixels d'une tuile
-        const metersPerPixel = 40075016.686 / (2 ** zoom) / tileSize; // Circonférence de la Terre / (2^zoom) / taille de la tuile
-    
-        const mapDiameterInMeters = map.getSize().x * metersPerPixel;
-    
-        const rad = mapDiameterInMeters/2;
-    
-         map.on('moveend', () => {
-                const newCenter = map.getCenter();
-                const newCenterLatitude = newCenter.lat;
-                const newCenterLongitude = newCenter.lng;
-                const newZoom = map.getZoom();
-    
-                console.log('Nouvelles coordonnées du centre de la carte :', newCenterLatitude, newCenterLongitude);
-    
-                map.remove();
-                afficher(newCenterLatitude,newCenterLongitude,1,newZoom);
-            });
-    
-        const housingIcon = new L.Icon({
-            iconUrl: 'https://img.icons8.com/?size=512&id=IaLe47XgEDVM&format=png',
-            iconSize: [24, 24],
-            iconAnchor: [12, 24],
-            popupAnchor: [0, -24],
-        })
-    
-        const url = process.env.NEXT_PUBLIC_API_URL + 
-                    `/search_points/`;
-                
-        fetch(url,
-            {
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                  },
-                  method: "POST",
-                  body: JSON.stringify({
-                    geometry: {
-                      type: 'Point',
-                      coordinates: [longitudeF, latitudeF],
-                      properties: {
-                        radius: rad,
-                      },
-                    },
-                    criterias: {
-                        "estimated_duration":{
-                            "from": duree.min,
-                            "to": duree.max
-                        },
-                        "age_category": categorie,
-                        "tags":  tag,
-                        "price":{
-                            "from": prix.min,
-                            "to": prix.max
-                        }
-                },
-                  }),
-            })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`Erreur de requête AJAX: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            data.forEach(place => {
-                const marker = L.marker([place.location.coordinates.coordinates[1], place.location.coordinates.coordinates[0]], {icon: housingIcon})
-                    .addTo(map);
-                marker.bindPopup(place.name);
-            });
-        })
-        .catch(error => {
-            console.error(error);
-        })
+  function handleTagsChange(event) {
+    const { value, checked } = event.target;
+    if (checked) {
+      setTag(prevTags => [...prevTags, value]); // Ajoute l'élément au tableau
+    } else {
+      setTag(prevTags => prevTags.filter(tag => tag !== value)); // Supprime l'élément du tableau
     }
+    generateCriterias();
+  }
 
-    return (
-        <div>
-            <label htmlFor="duree">Choisissez une duree :</label>
-            <MultiRangeSlider id="duree" min={0} max={2400} onChange={({ min, max }) => console.log(`min = ${min}, max = ${max}`)}></MultiRangeSlider>
-            <label htmlFor="categorie">Choisissez une catégorie :</label>
-                <select id="categorie" name="categorie">
-                    <option value="Bébé">Bébé</option>
-                    <option value="Adolescent">Adolescent</option>
-                    <option value="Adulte">Adulte</option>
-                    <option value="Sénior">Sénior</option>                
-                </select>
-            <label htmlFor="tags">Choisissez un tag : </label>
-                <select id="tags">
-                    <option value="restaurant">Restaurant</option>
-                    <option value="hotel">Hôtel</option>
-                    <option value="sport">Sport</option>
-                    <option value="panorama">Panorama</option>
-                    <option value="historical_landmark">Site historique</option>
-                    <option value="museum">Musée</option>
-                    <option value="plays_theater">Théâtre</option>
-                    <option value="kids_playground">Aire de jeux pour enfants</option>
-                </select>
-            <br/> 
+  const handleDureeChangeMin = (event) => {
+    const { value } = event.target;
+    setDureeMin(value);
+    generateCriterias();
+  }
 
-            <label htmlFor="prix">Choisissez une catégorie :</label>
-            <MultiRangeSlider id="prix" min={0} max={2400} onChange={({ min, max }) => console.log(`min = ${min}, max = ${max}`)}></MultiRangeSlider>
-        
-            <button id="afficher" onClick={afficher} className={className}>Afficher avec critères</button>
+  const handleDureeChangeMax = (event) => {
+    const { value } = event.target;
+    setDureeMax(value);
+    generateCriterias();
+  }
 
-        </div>
-        
-    );
-    
-}
+  useEffect(() => {
+    generateCriterias();
+  }, [dureeMin, dureeMax, categorie, tag]); // Cette fonction est appelée chaque fois que duree, categorie ou tag changent
+  
+
+  const generateCriterias = () => {
+    onChange({
+      estimated_duration: {
+        from: parseInt(dureeMin),
+        to: parseInt(dureeMax),
+      },
+      age_category: [categorie],
+      simplified_tag: tag,
+      numerical_interest: {
+        from: 0,
+        to: 1,
+      },
+      /*price: {
+        from: prix.min,
+        to: prix.max,
+      },*/
+    })
+  };
+  
+
+  return (
+    <div>
+      <label htmlFor="dureemin">Choissiez une durée minimum :</label>
+        <input type="number" id="dureemin" name="dureemin" min="0" onChange={handleDureeChangeMin}required></input>
+      <label htmlFor="dureemax">Choissiez une durée minimum :</label>
+        <input type="number" id="dureemax" name="dureemax" max="2400" onChange={handleDureeChangeMax} required></input>
+      <label htmlFor="categorie">Choisissez une catégorie :</label>
+      <select id="categorie" name="categorie" onChange={handleCategorieChange}>
+        <option value="baby">Bébé</option>
+        <option value="child">Enfant</option>
+        <option value="teenager">Adolescent</option>
+        <option value="adult">Adulte</option>
+        <option value="senior">Sénior</option>
+      </select>
+      <label>Choisissez un ou plusieurs tags :</label><br/>
+        <input type="checkbox" id="restaurant" name="tags" value="restaurant" onChange={handleTagsChange}/>
+        <label htmlFor="restaurant">Restaurant</label><br/>
+        <input type="checkbox" id="hotel" name="tags" value="hotel" onChange={handleTagsChange}/>
+        <label htmlFor="hotel">Hôtel</label><br/>
+        <input type="checkbox" id="sport" name="tags" value="sport" onChange={handleTagsChange}/>
+        <label htmlFor="sport">Sport</label><br/>
+        <input type="checkbox" id="panorama" name="tags" value="panorama" onChange={handleTagsChange}/>
+        <label htmlFor="panorama">Panorama</label><br/>
+        <input type="checkbox" id="historical_landmark" name="tags" value="historical_landmark" onChange={handleTagsChange}/>
+        <label htmlFor="historical_landmark">Site historique</label><br/>
+        <input type="checkbox" id="museum" name="tags" value="museum" onChange={handleTagsChange}/>
+        <label htmlFor="museum">Musée</label><br/>
+        <input type="checkbox" id="plays_theater" name="tags" value="plays_theater" onChange={handleTagsChange}/>
+        <label htmlFor="plays_theater">Théâtre</label><br/>
+        <input type="checkbox" id="kids_playground" name="tags" value="kids_playground" onChange={handleTagsChange}/>
+        <label htmlFor="kids_playground">Aire de jeux pour enfants</label><br/>
+      <br />
+
+      <label htmlFor="prix">Choisissez une catégorie :</label>
+    </div>
+  );
+};
 
 export default CriteriasComponent;
