@@ -19,7 +19,8 @@ class Itinerary(TypedDict):
     distance : int
 
 def _get_itinerary(waypoints: list[list[float]]) -> Itinerary:
-    router_client = ORS(api_key=os.environ.get('ORS_API_KEY'))
+    #router_client = ORS(api_key=os.environ.get('ORS_API_KEY')) # Online routing client
+    router_client = ORS(base_url="http://192.168.1.15:8080/ors")
     route = router_client.directions(
         profile="driving-car",
         locations=waypoints

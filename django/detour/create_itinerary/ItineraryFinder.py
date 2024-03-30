@@ -1,0 +1,144 @@
+from detour.models import DataPoint
+from routing.views import Itinerary, _get_itinerary
+
+import math
+import functools
+import random
+
+INF = 10**9
+
+## DEBUG
+import line_profiler
+import atexit
+profile = line_profiler.LineProfiler()
+atexit.register(profile.print_stats)
+
+class Point():
+    def __init__(self, coordinates : list[float], evaluation : float, value : DataPoint) -> None:
+        self.coordinates : list[float] = coordinates
+        self.evaluation : float = evaluation
+        self.value : DataPoint = value
+
+    def __hash__(self) -> int:
+        return hash(frozenset(self.coordinates))
+
+def _length_of_line(line : list[list[float]]) -> float:
+    '''
+        Returns the length of a line
+    '''
+    return sum([_distance(line[i], line[i+1]) for i in range(len(line) - 1)])
+
+def _distance(point1 : list[float], point2 : list[float]) -> float:
+    '''
+        Returns the distance between two points
+    '''
+    return math.sqrt((point1[0] - point2[0])**2 + (point1[1] - point2[1])**2)
+
+def in_square(p1 : Point, x : int, p2 : Point):
+    '''
+        Returns true if p2 is in the sqaure of center p1 and of size x
+    '''
+    return abs(p1.coordinates[0] - p2.coordinates[0]) < x and abs(p1.coordinates[1] - p2.coordinates[1]) < x
+
+def _distance_to_line(point : list[float], line : list[list[float]]) -> float:
+    '''
+        Returns the distance between a point and a line
+    '''
+    return min([_distance(point, line_point) for line_point in line])
+
+def closest_point_index_in_line(point : list[float], line : list[list[float]]) -> int:
+    '''
+        Given a point and a line, returns the index of the closest point in the line
+    '''
+    return min(range(len(line)), key=lambda x: _distance(point, line[x])) # TODO Dichotomie
+
+def sort_points_by_distance_to_line(points : list[list[float]], line : list[list[float]]) -> list[list[float]]:
+    '''
+        Given a list of points and a line, returns the list of points sorted by their distance to the line
+    '''
+    return sorted(points, key=lambda x: closest_point_index_in_line(x, line))
+
+class ItineraryFinder():
+    def __init__(self, original_itinerary : Itinerary, points : list[DataPoint], criterias : dict) -> None:
+        self.original_itinerary  = original_itinerary
+        self.original_points = points
+        self.criterias = criterias
+
+        self.points : Point = [Point(point.location.coordinates["coordinates"], self.evaluate_point(point), point) for point in points]
+        #A zone, in degrees, where we consider that two points are neighbours
+        self.NEIGHBOUR_ZONE = 0.02 # TODO Better calculation - 2km for now
+
+        self.neighbours : dict[Point, list[Point]] = {point : self.find_neighbours(point) for point in self.points}
+
+    def find_neighbours(self, point : Point) -> list[Point]:
+        '''
+            Returns the list of neighbors of a point, ordered by importance
+        '''
+        neighbouring_point= []
+        for other_point in self.points:
+            if in_square(point, self.NEIGHBOUR_ZONE, other_point):
+                neighbouring_point.append(other_point)
+
+        return sorted(neighbouring_point, key=lambda x: x.evaluation)
+    
+    def evaluate_point(self, point : DataPoint) -> float:
+        '''
+            Returns the score of a point
+        '''
+        numerical_interest = 1 - (point.criterias.numerical_interest 
+                    if point.criterias is not None and point.criterias.numerical_interest is not None 
+                    else 0.5)
+        f_distance = _distance_to_line(point.location.coordinates["coordinates"], self.original_itinerary["waypoints"]) / _length_of_line(self.original_itinerary["waypoints"])
+        return numerical_interest + f_distance
+
+    @profile
+    def evaluate_itinerary(self, list_of_chosen_points : list[Point]) -> float:
+        '''
+            Returns the score of an itinerary
+        '''
+        score = 0
+        # Point evaluation
+        score += sum([point.evaluation for point in list_of_chosen_points]) * 1
+
+        # Total duration is inferior to the maximum
+        if "activities_duration" in self.criterias:
+            total_duration = sum([point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60 for point in list_of_chosen_points])
+            if total_duration > self.criterias["activities_duration"]["to"]:
+                score += 1 * INF
+        
+        # Must have element
+        if "must_have_element" in self.criterias:
+            for must_have in self.criterias["must_have_element"]:
+                if not any([point.value.criterias.simplified_tag == must_have["simplified_tag"] for point in list_of_chosen_points]):
+                    score += 1 * INF
+        
+        # Total itinerary distance is inferior to the previous one
+        new_itinerary_waypoints : list[list[float]] = [point.value.location.coordinates["coordinates"] for point in list_of_chosen_points] + self.criterias["__user_defined_waypoints"]
+        new_itinerary_waypoints = sort_points_by_distance_to_line(new_itinerary_waypoints, self.original_itinerary["waypoints"])
+        new_itinerary : Itinerary = _get_itinerary(new_itinerary_waypoints)
+        
+        score += abs((self.original_itinerary["duration"] - new_itinerary["duration"]) / self.original_itinerary["duration"])
+
+        return score
+
+    def find_itinerary(self) -> list[Point]:
+        '''
+            Returns the new itinerary
+        '''
+        chosen_points : list[Point] = random.choices(self.points, k=5) # TODO Change here for the right number
+        evaluation : float = 1000 * INF
+        has_changed : bool = True
+        while has_changed:
+            has_changed = False
+            for idx, point in enumerate(chosen_points):
+                for neighbour in self.neighbours[point]:
+                    copy = chosen_points.copy()
+                    copy_eval = self.evaluate_itinerary(copy)
+                    copy[idx] = neighbour
+                    if copy_eval < evaluation:
+                        evaluation = copy_eval
+                        chosen_points[idx] = neighbour
+                        has_changed = True
+                        break
+        return [point.value for point in chosen_points]
+    
