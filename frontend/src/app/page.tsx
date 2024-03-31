@@ -21,17 +21,22 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between p-24">
+
         <PointsCirclesComponent className="text-black h-10 w-56 rounded-md border-gray-200 px-3" />
-        <ItineraryComponent value={addr} onChange={setAddr} className="text-black"/>
+
+        <ItineraryComponent value={addr} onChange={setAddr} className="text-black"/>*
+
         <FilterButton showFilter={showFilter} setShowFilter={setShowFilter}
         activityTab={activityTab} setActivityTab={setActivityTab}
         setNumberOfPointsMin={setNumberOfPointsMin} setNumberOfPointsMax={setNumberOfPointsMax}
         setActivityTimeMin={setActivityTimeMin} setActivityTimeMax={setActivityTimeMax}
         setDateEtHeureDepart={setDateEtHeureDepart} setDetourMax={setDetourMax} setDistanceEntreLesPoints={setDistanceEntreLesPoints}
         />
+
         <SubmitItinerary activityTab={activityTab} numberOfPointsMin={numberOfPointsMin}
          numberOfPointsMax={numberOfPointsMax} activityTimeMax={activityTimeMax} activityTimeMin={activityTimeMin}
          dateEtHeureDepart={dateEtHeureDepart} detourMax={detourMax} distanceEntreLesPoints={distanceEntreLesPoints}/>
+         
     </main>
   );
 }
