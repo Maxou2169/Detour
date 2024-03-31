@@ -59,8 +59,10 @@ def sort_points_by_distance_to_line(points : list[list[float]], line : list[list
     return sorted(points, key=lambda x: closest_point_index_in_line(x, line))
 
 class ItineraryFinder():
+    @profile
     def __init__(self, original_itinerary : Itinerary, points : list[DataPoint], criterias : dict) -> None:
         self.original_itinerary  = original_itinerary
+        self.original_itinerary_distance = _length_of_line(original_itinerary["waypoints"])
         self.original_points = points
         self.criterias = criterias
 
@@ -91,7 +93,6 @@ class ItineraryFinder():
         f_distance = _distance_to_line(point.location.coordinates["coordinates"], self.original_itinerary["waypoints"]) / _length_of_line(self.original_itinerary["waypoints"])
         return numerical_interest + f_distance
 
-    @profile
     def evaluate_itinerary(self, list_of_chosen_points : list[Point]) -> float:
         '''
             Returns the score of an itinerary
@@ -115,9 +116,12 @@ class ItineraryFinder():
         # Total itinerary distance is inferior to the previous one
         new_itinerary_waypoints : list[list[float]] = [point.value.location.coordinates["coordinates"] for point in list_of_chosen_points] + self.criterias["__user_defined_waypoints"]
         new_itinerary_waypoints = sort_points_by_distance_to_line(new_itinerary_waypoints, self.original_itinerary["waypoints"])
-        new_itinerary : Itinerary = _get_itinerary(new_itinerary_waypoints)
+        new_itin_distance = _length_of_line(new_itinerary_waypoints)
         
-        score += abs((self.original_itinerary["duration"] - new_itinerary["duration"]) / self.original_itinerary["duration"])
+        if new_itin_distance > self.original_itinerary_distance:
+            score += 0.5 + (new_itin_distance - self.original_itinerary_distance) / self.original_itinerary_distance
+        else:
+            score += 0.5 - (self.original_itinerary_distance - new_itin_distance) / self.original_itinerary_distance
 
         return score
 
@@ -132,6 +136,9 @@ class ItineraryFinder():
             has_changed = False
             for idx, point in enumerate(chosen_points):
                 for neighbour in self.neighbours[point]:
+                    # Assure that the point is not yet stored in the choices
+                    if hash(neighbour) in [hash(point) for point in chosen_points]:
+                        continue
                     copy = chosen_points.copy()
                     copy_eval = self.evaluate_itinerary(copy)
                     copy[idx] = neighbour

@@ -1,6 +1,7 @@
 from django.http import HttpRequest, JsonResponse, HttpResponseBadRequest
 from detour.models import *
 from .ItineraryFinder import ItineraryFinder
+from search_points.views import _parse_criterias_to_query
 import geojson
 import math
 import random
@@ -149,12 +150,14 @@ def get_points_mapping(request : HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "Your method is not POST"}, 400)
     json_request = json.loads(request.body)
     user_defined_waypoints : list[list[float]] = json_request["geoJsonWaypoints"]["coordinates"]
+    
     initial_itinerary : Itinerary = _get_itinerary(user_defined_waypoints)
     englobing_polygon : shapely.Polygon = shapely.LineString(initial_itinerary["waypoints"]).buffer(RADIUS_IN_DEGREES)
-    points : list[DataPoint] =list(DataPoint.objects(location__coordinates__geo_within_polygon=list(englobing_polygon.exterior.coords))) # No lazy loading
-    criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints}, **json_request["criterias"]}
-
-
-    itin_finder : ItineraryFinder = ItineraryFinder(initial_itinerary, points, criterias)
+    point_criterias_q : Q = _parse_criterias_to_query(json_request["criterias"]["point"])
+    point_criterias_q &= Q(location__coordinates__geo_within_polygon=list(englobing_polygon.exterior.coords))
+    points : list[DataPoint] = list(DataPoint.objects(point_criterias_q)) # No lazy loading
+    
+    itinerary_criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints}, **json_request["criterias"]}
+    itin_finder : ItineraryFinder = ItineraryFinder(initial_itinerary, points, itinerary_criterias)
     itinerary_points : list[DataPoint] = itin_finder.find_itinerary()
     return JsonResponse([_serialize_point_to_json(p) for p in itinerary_points], safe=False)
