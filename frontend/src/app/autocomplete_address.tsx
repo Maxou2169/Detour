@@ -1,37 +1,59 @@
-// @ts-nocheck
 'use client'
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
-const AutoCompleteAddressComponent = ({className}) => {
-    const [inputAddress, setInputAddress] = useState("");
-    const [addresses, setAddresses] = useState([]);
-    const [randomID, setRandomID] = useState(Math.floor(Math.random()*100000));
+interface Address {
+    label: string;
+    coordinates: number[] | null;
+};
 
-    const updateAddress = async (addr : string) => {
-        setInputAddress(addr);
+interface ACAddrComponentProps {
+    value: Address;
+    onChange: (value: Address) => void;
+    className: string;
+};
 
-        const callUrl = process.env.NEXT_PUBLIC_API_URL + '/autocomplete_address/proxy?' + new URLSearchParams({ addr: addr });
-        console.log(addr, callUrl);
+const ACAddrComponent = ({value, onChange, className} : ACAddrComponentProps) => {
+    const [randomID, setRandomID] = useState<string>(Math.floor(Math.random()*100000).toString());
+    const [addresses, setAddresses] = useState<Address[]>([]);
 
-        const res = await fetch(callUrl);
-        const apiRequestContent = await res.json();
-
-        if (apiRequestContent.features && apiRequestContent.features.length > 0) {
-            const adresses = apiRequestContent.features.map(feature => feature.properties.label); 
-            setAddresses(adresses);
+    useEffect(() => {
+        const f = async () => {
+            const callUrl = process.env.NEXT_PUBLIC_API_URL + '/autocomplete_address/proxy?' + new URLSearchParams({ addr: value.label });
+            const res = await fetch(callUrl);
+            const apiRequestContent = await res.json();
+        
+            if (apiRequestContent.features && apiRequestContent.features.length > 0) {
+                const addressesOptions = apiRequestContent.features.map(feature => ({
+                    label: feature.properties.label,
+                    coordinates: feature.geometry.coordinates
+                }));
+                console.log("Before set", addressesOptions)
+                setAddresses(addressesOptions);
+            }
         }
-    };
+        f();
+    }, [value]);
+
+    const findAddressObjectByLabel = (label: string) => {
+        const found_addr =  addresses.find(address => address.label === label);
+        if (found_addr == undefined) {
+            return {label: label, coordinates : null};
+        } else {
+            return found_addr;
+        }
+    }
 
     return (
         <div>
-            <input list={randomID} className={className} value={inputAddress} onChange={e => updateAddress(e.target.value)}/>
-            <datalist id={randomID} onChange={e => updateAddress(e.target.value)}>
-                {addresses.map((address, index) => 
-                    <option value={address} key={index}>{address}</option>
+            <input list={randomID} placeholder="Entrez une adresse..." className={className} value={value.label} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}/>
+            <datalist id={randomID} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}>
+                {addresses?.map((address, index) => 
+                    <option key={index} value={address.label}>{address.label}</option>
                 )}
             </datalist>
         </div>
     );
 }
 
-export default AutoCompleteAddressComponent;
+export default ACAddrComponent;
+export { ACAddrComponent, Address};
