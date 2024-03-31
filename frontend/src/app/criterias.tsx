@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import MultiRangeSlider from "./multiRangeSlider/multiRangeSlider";
 
-const CriteriasComponent = ({ className , onChange }) => {
+const PointCriteriasComponent = ({ className , onChange }) => {
   const [dureeMin, setDureeMin] = useState("0");
   const [dureeMax, setDureeMax] = useState("2400");
   const [categorie, setCategorie] = useState("baby");
@@ -100,4 +100,4 @@ const CriteriasComponent = ({ className , onChange }) => {
   );
 };
 
-export default CriteriasComponent;
+export default PointCriteriasComponent;

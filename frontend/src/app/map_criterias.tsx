@@ -1,25 +1,23 @@
-// @ts-nocheck
-
 import React, { useState } from "react";
-import CriteriasComponent from "./criterias";
-import PointsMapComponent from "./points_map";
+import PointCriteriasComponent from "./criterias";
+import PointsMapComponent from "./PointsMapComponent";
 
-const PointCriterias = ({ className }) => {
+const CriteriasAndMapComponent = () => {
   const [criteria, setCriteria] = useState({});
   const [point, setPoint] = useState({});
 
   return (
     <div>
      <PointsMapComponent
-        className={className}
+        className=""
         criterias={criteria}
       />
-      <CriteriasComponent
-        className={className}
+      <PointCriteriasComponent
+        className=""
         onChange={setCriteria}
       />
     </div>
   );
 };
 
-export default PointCriterias;
+export default CriteriasAndMapComponent;
