@@ -66,7 +66,7 @@ interface PCriteriasComponentProps {
   onChange: (newValue : PointCriterias) => void;
 };
 
-const PCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps) => {
+const PointCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps) => {
   const [estimated_duration, setEstimated_duration] = useState(value.estimated_duration);
   const [age_category, setAge_category] = useState<string>(value.age_category);
   const [simplified_tag, setSimplified_tag] = useState(value.simplified_tag);
@@ -84,7 +84,7 @@ const PCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps) =>
   }, [estimated_duration, age_category, simplified_tag, numerical_interest, price]);
 
   return (
-    <div className="flex flex-col text-gray-800 px-3 py-6 w-full bg-gray-50 border-gray-200 border-2 rounded-xl">
+    <div className="flex flex-col text-gray-800 px-3 py-4 w-full bg-gray-50 border-gray-200 border-2 rounded-xl">
       <div className="flex flex-row gap-8">
         <div className="flex flex-col">
           <label className="block text-sm text-gray-500" htmlFor="time_from">Durée minimum</label>
@@ -98,6 +98,16 @@ const PCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps) =>
           <div className="flex flex-row">
             <input className="appearance-none border-2 border-gray-500 rounded-md px-2 pl-2 mt-1 max-w-32" name="time_to" type="number" value={estimated_duration.to} onChange={(e) => setEstimated_duration({ ...estimated_duration, to: Number.parseInt(e.target.value) })} />
             <p className="text-sm text-gray-500 mt-auto pl-1">minutes</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-row gap-8 mt-2">
+        <div className="flex flex-col">
+          <label className="block text-sm text-gray-500" htmlFor="time_from">Prix maximum</label>
+          <div className="flex flex-row">
+            <input className="appearance-none border-2 border-gray-500 rounded-md px-2 pl-2 mt-1 max-w-32" name="time_from" type="number" value={price.to} onChange={(e) => setPrice({ ...price, to: Number.parseInt(e.target.value) })} />
+            <p className="text-sm text-gray-500 mt-auto pl-1">€</p>
           </div>
         </div>
       </div>
@@ -231,6 +241,6 @@ const PointCriteriasComponent = ({ className , onChange }) => {
   );
 };
 */
-export default PCriteriasComponent;
+export default PointCriteriasComponent;
 export { pointCriteriasInitialiser };
 export type { PointCriterias };

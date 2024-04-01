@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import PointCriteriasComponent from "./criterias";
+import PointCriteriasComponent from "./PointCriteriasComponent";
 import PointsMapComponent from "./PointsMapComponent";
 
 const CriteriasAndMapComponent = () => {
