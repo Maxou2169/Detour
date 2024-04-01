@@ -147,5 +147,6 @@ class ItineraryFinder():
                         chosen_points[idx] = neighbour
                         has_changed = True
                         break
+        chosen_points = sorted(chosen_points, key=lambda x: closest_point_index_in_line(x.coordinates, self.original_itinerary["waypoints"]))
         return [point.value for point in chosen_points]
     
