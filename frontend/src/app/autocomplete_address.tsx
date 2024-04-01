@@ -56,4 +56,5 @@ const ACAddrComponent = ({value, onChange, className} : ACAddrComponentProps) =>
 }
 
 export default ACAddrComponent;
-export { ACAddrComponent, Address};
+export { ACAddrComponent };
+export type {Address};
