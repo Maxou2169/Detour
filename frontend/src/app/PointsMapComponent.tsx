@@ -5,8 +5,15 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const PointsMapComponent = ({ className, criterias }) => {
+  console.log("FROM MAXENCE " + JSON.stringify(criterias))
   const [latitude, setLatitude] = useState("45.75815078785669");
   const [longitude, setLongitude] = useState("4.831949096155088");
+  const [avis, setAvis] = useState("1");
+
+  const handleAvisChange = (event) => {
+    const selectedAvis = event.target.value;
+    setAvis(selectedAvis); // Met à jour la valeur de avis
+  };
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -66,13 +73,6 @@ const PointsMapComponent = ({ className, criterias }) => {
       afficher(newCenterLatitude, newCenterLongitude, 1, newZoom);
     });
 
-    const housingIcon = new L.Icon({
-      iconUrl: "https://img.icons8.com/?size=512&id=IaLe47XgEDVM&format=png",
-      iconSize: [24, 24],
-      iconAnchor: [12, 24],
-      popupAnchor: [0, -24],
-    });
-
     let inter;
 
     switch (map.getZoom()) {
@@ -91,6 +91,27 @@ const PointsMapComponent = ({ className, criterias }) => {
       default:
         inter = 0;
         break;
+    }
+
+    let valeurInteret;
+
+    switch (avis) {
+      case "5":
+        valeurInteret = 0.9;
+        break;
+      case "4":
+        valeurInteret = 0.85;
+        break;
+      case "3":
+        valeurInteret = 0.5;
+        break;
+      case "2":
+        valeurInteret = 0.3;
+        break;
+      case "1":
+        valeurInteret = 0;
+        break;
+      default:
     }
 
     const url = process.env.NEXT_PUBLIC_API_URL + `/search_points/`;
@@ -120,8 +141,63 @@ const PointsMapComponent = ({ className, criterias }) => {
       })
       .then((data) => {
         data.forEach((place) => {
-          if(inter != 0) {
-            if (place.criterias.numerical_interest >= inter) {
+          console.log(place);
+          let housingIcon;
+          let interet = place.criterias.numerical_interest;
+          let interet_etoile;
+            if (interet >= inter && interet >= valeurInteret) {
+              switch (true) {
+                case interet >= 0.9:
+                  housingIcon = new L.Icon({
+                    iconUrl: '/s.png',
+                    iconSize: [50, 50],
+                    iconAnchor: [12, 24],
+                    popupAnchor: [0, -24],
+                  });
+                  interet_etoile = 5;
+                  break;
+                case (interet >= 0.85 && interet < 0.9):
+                  housingIcon = new L.Icon({
+                    iconUrl: '/vert.png',
+                    iconSize: [50, 50],
+                    iconAnchor: [12, 24],
+                    popupAnchor: [0, -24],
+                  });
+                  interet_etoile = 4;
+                  break;
+                case (interet < 0.85 && interet >= 0.5):
+                  housingIcon = new L.Icon({
+                    iconUrl: '/jaune.png',
+                    iconSize: [50, 50],
+                    iconAnchor: [12, 24],
+                    popupAnchor: [0, -24],
+                  });
+                  interet_etoile = 3;
+                  break;
+                case (interet < 0.5 && interet >= 0.3):
+                  housingIcon = new L.Icon({
+                    iconUrl: '/orange.png',
+                    iconSize: [50, 50],
+                    iconAnchor: [12, 24],
+                    popupAnchor: [0, -24],
+                  });
+                  interet_etoile = 2;
+                  break;
+                case interet < 0.3:
+                  housingIcon = new L.Icon({
+                    iconUrl: '/rouge.png',
+                    iconSize: [50, 50],
+                    iconAnchor: [12, 24],
+                    popupAnchor: [0, -24],
+                  });
+                  interet_etoile = 1;
+                  break;
+                default:
+                  // Cas par défaut, si aucun des cas ci-dessus n'est satisfait
+                  // Vous pouvez ajouter une action par défaut ici
+                  break;
+              }
+              
               const marker = L.marker(
                 [
                   place.location.coordinates.coordinates[1],
@@ -129,19 +205,61 @@ const PointsMapComponent = ({ className, criterias }) => {
                 ],
                 { icon: housingIcon }
               ).addTo(map);
-              marker.bindPopup(place.name);
+              let tab = [];
+              let daysOfWeekHTML = "";
+              let opens;
+              let closes;
+              let i = 0;
+
+              const daysOfWeekFrench = {
+                Monday: "Lundi",
+                Tuesday: "Mardi",
+                Wednesday: "Mercredi",
+                Thursday: "Jeudi",
+                Friday: "Vendredi",
+                Saturday: "Samedi",
+                Sunday: "Dimanche"
+              };
+  
+              // Vérifier si la propriété "dates" existe dans l'objet "place"
+            if (place.dates) {
+
+              // Itérer sur chaque objet date dans la liste "dates"
+              for (const date of place.dates) {
+
+                if(date.opens != "1970-01-01T00:00:00" && date.closes !="1970-01-01T00:00:00") {
+                  opens = date.opens.substring(11, 16); // Extraire '08:00' de '1970-01-01T08:00:00'
+                  closes = date.closes.substring(11, 16); // Extraire '19:00' de '1970-01-01T19:00:00'
+
+                  // Vérifier si la propriété "dayOfWeek" existe dans l'objet "date"
+                  if (date.dayOfWeek) {
+                    // Itérer sur chaque jour de la semaine dans la liste "dayOfWeek"
+                    for (const day of date.dayOfWeek) {
+                      // Ajouter chaque jour à la chaîne de caractères HTML
+                      tab[i] = day;
+                      i+=1;
+                    }
+                    
+                  }
+                  daysOfWeekHTML += `du ${daysOfWeekFrench[tab[0]]} au ${daysOfWeekFrench[tab[i-1]]} : ${opens} - ${closes} <br>`;
+                  let customPopupOptions = {
+                    autoPan: false
+                  };
+                  marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
+                              <strong>Description : </strong>${place.description} <br>
+                              <strong>Horaire : </strong> <br>${daysOfWeekHTML}
+                              <strong>Notre note : ${interet_etoile} étoile(s)`,customPopupOptions);
+                }
+                else {
+                  let customPopupOptions = {
+                    autoPan: false 
+                  };
+                  marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
+                              <strong>Description : </strong>${place.description}<br>
+                              <strong>Notre note : ${interet_etoile} étoiles`,customPopupOptions);
+                }
             }
-          }
-          else {
-            const marker = L.marker(
-              [
-                place.location.coordinates.coordinates[1],
-                place.location.coordinates.coordinates[0],
-              ],
-              { icon: housingIcon }
-            ).addTo(map);
-            marker.bindPopup(place.name);
-          }
+          }}
         });
       })
       .catch((error) => {
@@ -155,6 +273,14 @@ const PointsMapComponent = ({ className, criterias }) => {
       <button id="afficher" onClick={afficher} className={className}>
         Afficher
       </button>
+      <label htmlFor="avis">Choisissez l'évaluation minimal:</label>
+      <select id="avis" name="avis" onChange={handleAvisChange}>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
       <div
         id="map"
         className={className}

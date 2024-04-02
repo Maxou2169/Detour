@@ -30,8 +30,8 @@ interface PointCriterias {
     from: number;
     to: number;
   },
-  age_category: string[] | string,
-  simplified_tag: string[], // thats a whitelist
+  age_category: string[],
+  tags: string[] | undefined, // thats a whitelist
   numerical_interest: {
     from: number;
     to: number;
@@ -48,8 +48,8 @@ const pointCriteriasInitialiser = () : PointCriterias => {
       from: 0,
       to: 180,
     },
-    age_category: "baby",
-    simplified_tag: [],
+    age_category: ["baby"],
+    tags: ["restaurant", "hotel", "sport", "panorama", "historical_landmark", "museum", "plays_theater", "kids_playground"],
     numerical_interest: {
       from: 0,
       to: 1,
@@ -68,16 +68,16 @@ interface PCriteriasComponentProps {
 
 const PointCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps) => {
   const [estimated_duration, setEstimated_duration] = useState(value.estimated_duration);
-  const [age_category, setAge_category] = useState<string>(value.age_category);
-  const [simplified_tag, setSimplified_tag] = useState(value.simplified_tag);
+  const [age_category, setAge_category] = useState<string>(value.age_category[0]);
+  const [simplified_tag, setSimplified_tag] = useState(value.tags);
   const [numerical_interest, setNumerical_interest] = useState(value.numerical_interest);
   const [price, setPrice] = useState(value.price);
 
   useEffect(() => {
     onChange({
       estimated_duration,
-      age_category,
-      simplified_tag,
+      age_category: [age_category],
+      tags: simplified_tag,
       numerical_interest,
       price,
     });

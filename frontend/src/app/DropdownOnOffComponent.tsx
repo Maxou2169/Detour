@@ -4,10 +4,11 @@ interface DropdownOnOffComponentProps {
   children: React.ReactNode;
   title: string;
   className: string;
+  checked: boolean;
 }
 
-const DropdownOnOffComponent = ({ children, title, className } : DropdownOnOffComponentProps) => {
-    const [isOpen, setIsOpen] = useState(false);
+const DropdownOnOffComponent = ({ children, title, className, checked = true } : DropdownOnOffComponentProps) => {
+    const [isOpen, setIsOpen] = useState(checked);
     const toggle = () => setIsOpen(!isOpen);
 
     let classes = "w-full flex flex-col bg-gray-50 rounded-lg border-gray-200 border-2 " + className;
