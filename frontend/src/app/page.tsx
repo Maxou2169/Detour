@@ -11,6 +11,8 @@ import {SubmitItinerary} from "./SubmitItinaryComponent";
 
 export default function Home() {
   const [addr, setAddr] = useState<Address[]>([]);
+  const [criterias, setCriterias] = useState<PointCriterias>(pointCriteriasInitialiser());
+
   const [showFilter, setShowFilter] = useState(false);
   const [activityTab, setActivityTab] = useState([]);
   const [numberOfPointsMin, setNumberOfPointsMin] = useState();
@@ -22,7 +24,7 @@ export default function Home() {
   const [distanceEntreLesPoints,setDistanceEntreLesPoints]= useState();
 
   return (
-    <main className="bg-white min-h-screen">
+    <main className="bg-white min-h-screen text-black">
         <div className="w-1/3 mx-auto">
           <ItineraryComponent value={addr} onChange={setAddr} className="pt-2"/>
           <DropdownOnOffComponent title="Personnalisez vos critères de recherche" className="mt-2" checked={true}>
