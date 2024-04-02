@@ -58,8 +58,8 @@ def _parse_criterias_to_query(criterias: dict) -> Q:
 
     if "price" in criterias:
         price_query = Q(prices__exists=False) | \
-            (Q(prices__min_price__lte=criterias["price"].get("to", 65535)) & \
-            Q(prices__max_price__gte=criterias["price"].get("from", 0)))
+            (Q(prices__max_price__lte=criterias["price"].get("to", 65535)) & \
+            Q(prices__min_price__gte=criterias["price"].get("from", 0)))
         query &= price_query
     
     if "interest" in criterias:
@@ -103,6 +103,10 @@ def search(request : HttpRequest) -> JsonResponse:
     if not _check_criterias_validity(request_content["criterias"]):
         return JsonResponse({"error": "Invalid criterias"}, status=400)
     
+    if len(request_content["criterias"]["tags"]) == 8:
+        del request_content["criterias"]["tags"] # All tags === no tags
+
+
     # Now we begin the important work
     geospatial_query : Q = Q()
     if isinstance(request_geometry, geojson.Point):
