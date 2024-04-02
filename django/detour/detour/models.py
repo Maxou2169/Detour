@@ -45,6 +45,7 @@ class Criterias(EmbeddedDocument):
     estimated_duration = IntField()
     age_category = EnumField(AgeEnum)
     touristic_interest = BooleanField()
+    numerical_interest = FloatField(min_value=0, max_value=1)
     simplified_tag = EnumField(SimplfiedTagsEnum)
 
 class TimeInfos(EmbeddedDocument):

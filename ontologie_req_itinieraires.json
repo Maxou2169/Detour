@@ -1,0 +1,41 @@
+{
+	"must_have_element": [
+		{
+			"simplified_tag": "restaurant",
+			"period": {
+				"from": 720,
+				"to": 840
+			},
+			"unique": true
+		},
+		{
+			"simplified_tag": "sport",
+			"period": {
+				"from": 900,
+				"to": 1200
+			},
+			"unique": false
+		}
+	],
+	"number_of_points": {
+		"from": 3,
+		"to": 5
+	},
+	"temporal": {
+		"start_time": "2024-03-23T12:59:03Z",
+		"stop_time": "2024-03-23T12:59:03Z"
+	},
+	"distance": {
+		"maximal_detour": 12.8,
+		"distance_between_all_points": 200.0
+	},
+	"diversity": {},
+	"importance": {
+		"must_have_element": 3,
+		"number_of_points": 3,
+		"temporal": 1,
+		"distance": 10,
+		"diversity": 5
+	}
+	
+}
