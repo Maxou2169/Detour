@@ -6,7 +6,7 @@ import MultiRangeSlider from "./multiRangeSlider/multiRangeSlider";
 const CriteriasComponent = ({ className , onChange }) => {
   const [dureeMin, setDureeMin] = useState("0");
   const [dureeMax, setDureeMax] = useState("2400");
-  const [categorie, setCategorie] = useState("baby");
+  const [categorie, setCategorie] = useState("adult");
   const [tag, setTag] = useState([]);
   const [prix, setPrix] = useState({ min: 0, max: 2400 });
 
@@ -69,7 +69,7 @@ const CriteriasComponent = ({ className , onChange }) => {
       <label htmlFor="dureemax">Choissiez une durée minimum :</label>
         <input type="number" id="dureemax" name="dureemax" max="2400" onChange={handleDureeChangeMax} required></input>
       <label htmlFor="categorie">Choisissez une catégorie :</label>
-      <select id="categorie" name="categorie" onChange={handleCategorieChange}>
+      <select id="categorie" name="categorie" onChange={handleCategorieChange} defaultValue="adult">
         <option value="baby">Bébé</option>
         <option value="child">Enfant</option>
         <option value="teenager">Adolescent</option>
