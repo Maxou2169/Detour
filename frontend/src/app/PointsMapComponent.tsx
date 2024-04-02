@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const PointsMapComponent = ({ className, criterias }) => {
+  console.log("FROM MAXENCE " + JSON.stringify(criterias))
   const [latitude, setLatitude] = useState("45.75815078785669");
   const [longitude, setLongitude] = useState("4.831949096155088");
   const [avis, setAvis] = useState("1");
@@ -140,6 +141,7 @@ const PointsMapComponent = ({ className, criterias }) => {
       })
       .then((data) => {
         data.forEach((place) => {
+          console.log(place);
           let housingIcon;
           let interet = place.criterias.numerical_interest;
           let interet_etoile;
