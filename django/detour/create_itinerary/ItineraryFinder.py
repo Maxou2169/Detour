@@ -7,11 +7,6 @@ import random
 
 INF = 10**9
 
-## DEBUG
-import line_profiler
-import atexit
-profile = line_profiler.LineProfiler()
-atexit.register(profile.print_stats)
 
 class Point():
     def __init__(self, coordinates : list[float], evaluation : float, value : DataPoint) -> None:
@@ -59,7 +54,6 @@ def sort_points_by_distance_to_line(points : list[list[float]], line : list[list
     return sorted(points, key=lambda x: closest_point_index_in_line(x, line))
 
 class ItineraryFinder():
-    @profile
     def __init__(self, original_itinerary : Itinerary, points : list[DataPoint], criterias : dict) -> None:
         self.original_itinerary  = original_itinerary
         self.original_itinerary_distance = _length_of_line(original_itinerary["waypoints"])
