@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'corsheaders',
-    'map_point',
+    'create_itinerary',
     'autocomplete_address',
     'routing',
     'search_points'
