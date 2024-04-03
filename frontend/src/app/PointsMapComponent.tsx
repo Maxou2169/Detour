@@ -1,14 +1,17 @@
 // @ts-nocheck
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef} from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const PointsMapComponent = ({ className, criterias }) => {
-  console.log("FROM MAXENCE " + JSON.stringify(criterias))
   const [latitude, setLatitude] = useState("45.75815078785669");
   const [longitude, setLongitude] = useState("4.831949096155088");
+  const [zoom, setZoom] = useState("13");
   const [avis, setAvis] = useState("1");
+
+  const mapRef = useRef(null);
+  const markersRef = useRef([]);
 
   const handleAvisChange = (event) => {
     const selectedAvis = event.target.value;
@@ -29,20 +32,8 @@ const PointsMapComponent = ({ className, criterias }) => {
     } else {
       console.error("La géolocalisation n'est pas prise en charge par ce navigateur.");
     }
-  }, []);
 
-  const afficher = (lat, long, i, zoom) => {   
-
-    if (i == undefined) {
-      zoom = 13;
-      lat = latitude;
-      long = longitude;
-    }
-    const latitudeF = parseFloat(lat);
-    const longitudeF = parseFloat(long);
-
-    const map = L.map("map").setView([latitudeF, longitudeF], zoom);
-
+    const map = L.map("map").setView([latitude, longitude], zoom);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       minZoom: 10,
       maxZoom: 19,
@@ -50,28 +41,48 @@ const PointsMapComponent = ({ className, criterias }) => {
         '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
 
-    const tileSize = 256; // Taille en pixels d'une tuile
-    const metersPerPixel = 40075016.686 / 2 ** zoom / tileSize; // Circonférence de la Terre / (2^zoom) / taille de la tuile
+    mapRef.current = map;
 
-    const mapDiameterInMeters = map.getSize().x * metersPerPixel;
+    afficher(latitude, longitude, zoom);
 
-    const rad = mapDiameterInMeters / 2;
+    return () => {
+      map.remove(); // Supprimer la carte lors du démontage du composant
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current) return; // Sortie si mapRef.current est null
+    
+    afficher(latitude, longitude, zoom);
+  }, [mapRef.current, criterias, latitude, longitude, zoom]);
+
+  const afficher = (lat, long, zoom) => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const latitudeF = parseFloat(lat);
+    const longitudeF = parseFloat(long);
+    const markers = markersRef.current;
+    console.log(markers);
+    markersRef.current.forEach(marker => map.removeLayer(marker));
+    markersRef.current = [];
 
     map.on("moveend", () => {
       const newCenter = map.getCenter();
       const newCenterLatitude = newCenter.lat;
       const newCenterLongitude = newCenter.lng;
       const newZoom = map.getZoom();
-
-      console.log(
-        "Nouvelles coordonnées du centre de la carte :",
-        newCenterLatitude,
-        newCenterLongitude
-      );
-
-      map.remove();
-      afficher(newCenterLatitude, newCenterLongitude, 1, newZoom);
+      setLatitude(newCenterLatitude);
+      setLongitude(newCenterLongitude);
+      setZoom(newZoom);
     });
+
+    const tileSize = 256; // Taille en pixels d'une tuile
+    const metersPerPixel = 40075016.686 / 2 ** zoom / tileSize; // Circonférence de la Terre / (2^zoom) / taille de la tuile
+
+    const mapDiameterInMeters = map.getSize().x * metersPerPixel;
+
+    const rad = mapDiameterInMeters / 2;
 
     let inter;
 
@@ -141,7 +152,6 @@ const PointsMapComponent = ({ className, criterias }) => {
       })
       .then((data) => {
         data.forEach((place) => {
-          console.log(place);
           let housingIcon;
           let interet = place.criterias.numerical_interest;
           let interet_etoile;
@@ -205,6 +215,7 @@ const PointsMapComponent = ({ className, criterias }) => {
                 ],
                 { icon: housingIcon }
               ).addTo(map);
+              markersRef.current.push(marker);
               let tab = [];
               let daysOfWeekHTML = "";
               let opens;
@@ -270,9 +281,6 @@ const PointsMapComponent = ({ className, criterias }) => {
 
   return (
     <div>
-      <button id="afficher" onClick={afficher} className={className}>
-        Afficher
-      </button>
       <label htmlFor="avis">Choisissez l'évaluation minimal:</label>
       <select id="avis" name="avis" onChange={handleAvisChange}>
         <option value="1">1</option>
