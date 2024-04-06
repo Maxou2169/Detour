@@ -28,9 +28,11 @@ export default function Home() {
         <ItineraryComponent value={addr} onChange={setAddr} className="pt-2"/>
         <DropdownOnOffComponent title="Personnalisez vos critères de recherche" className="mt-2" checked={true}>
           <PointCriteriasComponent value={pointCriterias} onChange={(crit) => (console.log(JSON.stringify(crit)), setPointCriterias(crit))} />
-          <ItineraryCriteriasComponent value={itineraryCriterias} onChange={setItineraryCriterias} className="w-1/3 mx-auto mt-2"/>
+          <ItineraryCriteriasComponent value={itineraryCriterias} onChange={setItineraryCriterias} className="mx-auto mt-2"/>
         </DropdownOnOffComponent>
-        <button onClick={redirectToItinerary}>Rechercher l&apos;itinéraire</button>
+        <div className="w-full flex flex-row justify-end mt-2">
+          <button className="px-3 py-2 bg-green-600 text-white rounded-md" onClick={redirectToItinerary}>Rechercher l&apos;itinéraire</button>
+        </div>
         <PointsMapComponent criterias={pointCriterias} className="text-black" />
       </div>
     </main>
