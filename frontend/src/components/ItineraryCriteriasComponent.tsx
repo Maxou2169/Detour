@@ -88,7 +88,7 @@ const MustHaveElementComponent = ({
   // simplified tags are ["restaurant", "hotel", "sport", "panorama", "historical_landmark", "museum", "plays_theater", "kids_playground"]
   return (
     <div className={className}>
-      <div className="flex flex-row">
+      <div className="w-full flex flex-row justify-between">
         <div className="flex flex-col">
             <label className="form_label">Type</label>
             <select
@@ -107,42 +107,48 @@ const MustHaveElementComponent = ({
             <option value="kids_playground">Aire de jeux pour enfants</option>
             </select>
         </div>
-
-        <label>Période</label>
-        <input
-          type="time"
-          value={minutesToHoursMinutes(value.period.from)}
-          onChange={(e) => {
-            onChange({
-              ...value,
-              period: {
-                from: hoursMinutesToMinutes(e.target.value),
-                to: value.period.to,
-              },
-            });
-          }}
-        />
-        <input
-          type="time"
-          value={minutesToHoursMinutes(value.period.to)}
-          onChange={(e) => {
-            onChange({
-              ...value,
-              period: {
-                from: value.period.from,
-                to: hoursMinutesToMinutes(e.target.value),
-              },
-            });
-          }}
-        />
-
-        <label>Unique</label>
-        <input
-          type="checkbox"
-          checked={value.unique}
-          onChange={(e) => onChange({ ...value, unique: e.target.checked })}
-          className={className}
-        />
+        
+        <div className="flex flex-col">
+            <label className="form_label">Compris dans période</label>
+            <div className="flex flex-row gap-3">
+                <input
+                type="time"
+                value={minutesToHoursMinutes(value.period.from)}
+                onChange={(e) => {
+                    onChange({
+                    ...value,
+                    period: {
+                        from: hoursMinutesToMinutes(e.target.value),
+                        to: value.period.to,
+                    },
+                    });
+                }}
+                />
+                <input
+                type="time"
+                value={minutesToHoursMinutes(value.period.to)}
+                onChange={(e) => {
+                    onChange({
+                    ...value,
+                    period: {
+                        from: value.period.from,
+                        to: hoursMinutesToMinutes(e.target.value),
+                    },
+                    });
+                }}
+                />
+            </div>
+        </div>
+        
+        <div className="flex flex-col">
+            <label className="form_label">Unique</label>
+            <input
+            type="checkbox"
+            checked={value.unique}
+            onChange={(e) => onChange({ ...value, unique: e.target.checked })}
+            className={className}
+            />
+        </div>
       </div>
     </div>
   );
@@ -186,17 +192,17 @@ const ItineraryCriteriasComponent = ({
     <div className={className}>
       <div className="border-2 border-gray-200 rounded-xl px-3 py-4">
         {value.must_have_element.map((element, index) => (
-          <>
+          <div key={index} className="flex flex-row justify-between">
             <MustHaveElementComponent
               key={index}
               value={element}
               onChange={(val) => {
                 updateMustHaveElement(index, val);
               }}
-              className=""
+              className="w-full"
             />
-            <button onClick={() => deleteMustHaveElement(index)}>-</button>
-          </>
+            <button className="w-1/12" onClick={() => deleteMustHaveElement(index)}>🗑️</button>
+          </div>
         ))}
         <div className="w-full flex flex-row justify-end px-2">
           <button
