@@ -1,50 +1,40 @@
 'use client'
 import React, { useState } from "react";
 import Image from "next/image";
-import AutoCompleteAddressComponent, { Address } from "./autocomplete_address";
-import PointCriteriasComponent, { PointCriterias, pointCriteriasInitialiser } from "./PointCriteriasComponent";
-import DropdownOnOffComponent from "./DropdownOnOffComponent";
-import PointsMapComponent from "./PointsMapComponent";
-import { ItineraryComponent } from "./ItineraryComponent";
-import { FilterButton } from "./AddFilterComponent";
-import {SubmitItinerary} from "./SubmitItinaryComponent";
+import { useRouter } from "next/navigation";
+import AutoCompleteAddressComponent, { Address } from "../components/AutocompleteAddressComponents";
+import PointCriteriasComponent, { PointCriterias, pointCriteriasInitialiser } from "../components/PointCriteriasComponent";
+import DropdownOnOffComponent from "../components/DropdownOnOffComponent";
+import PointsMapComponent from "../components/PointsMapComponent";
+import { ItineraryComponent } from "../components/ItineraryComponent";
+import { FilterButton } from "../components/AddFilterComponent";
+import {SubmitItinerary} from "../components/SubmitItinaryComponent";
+
+import { itineraryCriteriasBuilder, ItineraryCriterias } from "../components/ItineraryCriteriasComponent";
+import ItineraryCriteriasComponent from "../components/ItineraryCriteriasComponent";
 
 export default function Home() {
+  const router = useRouter();
   const [addr, setAddr] = useState<Address[]>([]);
-  const [criterias, setCriterias] = useState<PointCriterias>(pointCriteriasInitialiser());
+  const [pointCriterias, setPointCriterias] = useState<PointCriterias>(pointCriteriasInitialiser());
+  const [itineraryCriterias, setItineraryCriterias] = useState<ItineraryCriterias>(itineraryCriteriasBuilder());
 
-  const [showFilter, setShowFilter] = useState(false);
-  const [activityTab, setActivityTab] = useState([]);
-  const [numberOfPointsMin, setNumberOfPointsMin] = useState();
-  const [numberOfPointsMax, setNumberOfPointsMax] = useState();
-  const [activityTimeMax,setActivityTimeMax] = useState();
-  const [activityTimeMin,setActivityTimeMin] = useState();
-  const [dateEtHeureDepart, setDateEtHeureDepart] = useState();
-  const [detourMax,setDetourMax] = useState();
-  const [distanceEntreLesPoints,setDistanceEntreLesPoints]= useState();
+  const redirectToItinerary = () => {
+    router.push(`/itinerary?payload=${encodeURIComponent(JSON.stringify({ addresses: addr, pointCriterias: pointCriterias, itineraryCriterias: itineraryCriterias }))}`);
+  }
 
   return (
     <main className="bg-white min-h-screen text-black">
         <div className="w-1/3 mx-auto">
           <ItineraryComponent value={addr} onChange={setAddr} className="pt-2"/>
           <DropdownOnOffComponent title="Personnalisez vos critères de recherche" className="mt-2" checked={true}>
-            <PointCriteriasComponent value={criterias} onChange={(crit) => (console.log(JSON.stringify(crit)), setCriterias(crit))} />
+            <PointCriteriasComponent value={pointCriterias} onChange={(crit) => (console.log(JSON.stringify(crit)), setPointCriterias(crit))} />
+            <ItineraryCriteriasComponent value={itineraryCriterias} onChange={setItineraryCriterias} className="w-1/3 mx-auto mt-2"/>
           </DropdownOnOffComponent>
-          <PointsMapComponent criterias={criterias} className="text-black" />
+          <button onClick={redirectToItinerary}>Rechercher l&apos;itinéraire</button>
+          <PointsMapComponent criterias={pointCriterias} className="text-black" />
         </div>
 
-        <FilterButton showFilter={showFilter} setShowFilter={setShowFilter}
-        activityTab={activityTab} setActivityTab={setActivityTab}
-        setNumberOfPointsMin={setNumberOfPointsMin} setNumberOfPointsMax={setNumberOfPointsMax}
-        setActivityTimeMin={setActivityTimeMin} setActivityTimeMax={setActivityTimeMax}
-        setDateEtHeureDepart={setDateEtHeureDepart} setDetourMax={setDetourMax} setDistanceEntreLesPoints={setDistanceEntreLesPoints}
-        />
-
-        <SubmitItinerary activityTab={activityTab} numberOfPointsMin={numberOfPointsMin}
-         numberOfPointsMax={numberOfPointsMax} activityTimeMax={activityTimeMax} activityTimeMin={activityTimeMin}
-         dateEtHeureDepart={dateEtHeureDepart} detourMax={detourMax} distanceEntreLesPoints={distanceEntreLesPoints}/>
       </main>
   );
 }
-
-// <CriteriasAndMapComponent />

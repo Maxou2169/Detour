@@ -2,7 +2,7 @@ import React from  "react";
 const SubmitItinerary = ({activityTab,numberOfPointsMin,numberOfPointsMax,activityTimeMax,activityTimeMin,dateEtHeureDepart,detourMax,distanceEntreLesPoints}) => {
     const generateAllItinaryCriteria=()=>{
         const bigjsonsmr = {
-            "must_have_element":activityTab,
+            "must_have_element": activityTab,
             "number_of_points":{
                 "from": numberOfPointsMin,
                 "to": numberOfPointsMax,

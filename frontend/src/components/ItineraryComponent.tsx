@@ -1,4 +1,4 @@
-import { ACAddrComponent, Address } from "./autocomplete_address";
+import { AutocompleteAddressComponent, Address } from "./AutocompleteAddressComponents";
 
 interface ItineraryComponentProps {
     value: Array<Address>;
@@ -33,7 +33,7 @@ const ItineraryComponent = ({value, onChange, className} : ItineraryComponentPro
     const generateWholeBlock = (addr : Address, index : number) => {
         return (
             <div className="w-full relative my-1">
-                <ACAddrComponent value={addr} onChange={value => setAddressesTab(index, value)} className="text-black bg-slate-50 w-full h-10 border-slate-300 border-2 rounded-md px-1" />
+                <AutocompleteAddressComponent value={addr} onChange={value => setAddressesTab(index, value)} className="text-black bg-slate-50 w-full h-10 border-slate-300 border-2 rounded-md px-1" />
                 {((index >= 0) && (index < addresses.length - 1)) ? <button className="absolute -right-4 -bottom-4 w-8 h-8 bg-green-600 text-while text-xl rounded-full text-center z-50" onClick={() => createNewAddress(index)}>+</button> : null}
                 {((index > 0) && (index < addresses.length - 1)) ? <button className="text-gray-600 bg-transparent absolute right-6 bottom-2 z-50" onClick={() => deleteAddress(index)}>🗑️</button> : null}
             </div>
