@@ -7,8 +7,7 @@ import PointCriteriasComponent, { PointCriterias, pointCriteriasInitialiser } fr
 import DropdownOnOffComponent from "../components/DropdownOnOffComponent";
 import PointsMapComponent from "../components/PointsMapComponent";
 import { ItineraryComponent } from "../components/ItineraryComponent";
-import { FilterButton } from "../components/AddFilterComponent";
-import {SubmitItinerary} from "../components/SubmitItinaryComponent";
+
 
 import { itineraryCriteriasBuilder, ItineraryCriterias } from "../components/ItineraryCriteriasComponent";
 import ItineraryCriteriasComponent from "../components/ItineraryCriteriasComponent";
@@ -25,16 +24,15 @@ export default function Home() {
 
   return (
     <main className="bg-white min-h-screen text-black">
-        <div className="w-1/3 mx-auto">
-          <ItineraryComponent value={addr} onChange={setAddr} className="pt-2"/>
-          <DropdownOnOffComponent title="Personnalisez vos critères de recherche" className="mt-2" checked={true}>
-            <PointCriteriasComponent value={pointCriterias} onChange={(crit) => (console.log(JSON.stringify(crit)), setPointCriterias(crit))} />
-            <ItineraryCriteriasComponent value={itineraryCriterias} onChange={setItineraryCriterias} className="w-1/3 mx-auto mt-2"/>
-          </DropdownOnOffComponent>
-          <button onClick={redirectToItinerary}>Rechercher l&apos;itinéraire</button>
-          <PointsMapComponent criterias={pointCriterias} className="text-black" />
-        </div>
-
-      </main>
+      <div className="w-1/3 mx-auto">
+        <ItineraryComponent value={addr} onChange={setAddr} className="pt-2"/>
+        <DropdownOnOffComponent title="Personnalisez vos critères de recherche" className="mt-2" checked={true}>
+          <PointCriteriasComponent value={pointCriterias} onChange={(crit) => (console.log(JSON.stringify(crit)), setPointCriterias(crit))} />
+          <ItineraryCriteriasComponent value={itineraryCriterias} onChange={setItineraryCriterias} className="w-1/3 mx-auto mt-2"/>
+        </DropdownOnOffComponent>
+        <button onClick={redirectToItinerary}>Rechercher l&apos;itinéraire</button>
+        <PointsMapComponent criterias={pointCriterias} className="text-black" />
+      </div>
+    </main>
   );
 }
