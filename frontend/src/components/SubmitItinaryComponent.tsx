@@ -1,5 +1,5 @@
 import React from  "react";
-const SubmitItinerary = ({activityTab,numberOfPointsMin,numberOfPointsMax,activityTimeMax,activityTimeMin,dateEtHeureDepart,detourMax,distanceEntreLesPoints}) => {
+const SubmitItinerary = ({activityTab,numberOfPointsMin,numberOfPointsMax,activityTimeMax,activityTimeMin,dateEtHeureDepart,detourMax,distanceEntreLesPoints}:any) => {
     const generateAllItinaryCriteria=()=>{
         const bigjsonsmr = {
             "must_have_element": activityTab,
