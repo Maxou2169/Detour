@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import MultiRangeSlider from "./multiRangeSlider/multiRangeSlider";
 
 interface CheckboxChipComponentProps {
   value: string;
@@ -31,7 +30,7 @@ interface PointCriterias {
     to: number;
   },
   age_category: string[],
-  tags: string[] | undefined, // thats a whitelist
+  tags: string[], // thats a whitelist
   numerical_interest: {
     from: number;
     to: number;
