@@ -281,7 +281,7 @@ const PointsMapComponent = ({ className, criterias }) => {
 
   return (
     <div>
-      <label htmlFor="avis">Choisissez l'évaluation minimal:</label>
+      <label htmlFor="avis">Choisissez l&quot;évaluation minimal:</label>
       <select id="avis" name="avis" onChange={handleAvisChange}>
         <option value="1">1</option>
         <option value="2">2</option>

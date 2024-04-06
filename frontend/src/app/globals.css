@@ -16,18 +16,25 @@
   }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+.form_category {
+  @apply flex flex-row gap-8;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.form_label {
+  @apply block text-sm text-gray-500;
+}
+
+.form_input_with_units {
+  @apply flex flex-row;
+}
+.form_input_number {
+  @apply appearance-none border-2 border-gray-500 rounded-md px-2 pl-2 mt-1 max-w-32;
+}
+
+.form_input_units {
+  @apply text-sm text-gray-500 mt-auto pl-1;
+}
+
+.form_select {
+  @apply appearance-none pt-1 bg-gray-200 text-gray-800 rounded-md px-2 pl-2 text-lg;
 }

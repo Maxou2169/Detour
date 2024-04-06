@@ -12,7 +12,7 @@ interface ACAddrComponentProps {
     className: string;
 };
 
-const ACAddrComponent = ({value, onChange, className} : ACAddrComponentProps) => {
+const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrComponentProps) => {
     const [randomID, setRandomID] = useState<string>(Math.floor(Math.random()*100000).toString());
     const [addresses, setAddresses] = useState<Address[]>([]);
 
@@ -55,6 +55,6 @@ const ACAddrComponent = ({value, onChange, className} : ACAddrComponentProps) =>
     );
 }
 
-export default ACAddrComponent;
-export { ACAddrComponent };
+export default AutocompleteAddressComponent;
+export { AutocompleteAddressComponent as ACAddrComponent, AutocompleteAddressComponent};
 export type {Address};

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import PointCriteriasComponent from "./PointCriteriasComponent";
-import PointsMapComponent from "./PointsMapComponent";
+import PointCriteriasComponent from "../components/PointCriteriasComponent";
+import PointsMapComponent from "../components/PointsMapComponent";
 
 const CriteriasAndMapComponent = () => {
   const [criteria, setCriteria] = useState({});
