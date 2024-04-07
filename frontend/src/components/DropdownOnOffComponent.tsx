@@ -15,7 +15,7 @@ const DropdownOnOffComponent = ({ children, title, className, checked = true } :
     return (
       <div className={classes}>
         <div className="flex flex-row justify-between px-4">
-          <h2 className="text-gray-800 my-1">{ title }</h2>
+          <h2 className="text-gray-800 text-lg my-1">{ title }</h2>
           <button className="text-lg my-auto" onClick={toggle}>{isOpen ? "🔼" : "🔽"}</button>
         </div>
         <div className="px-2 py-2">

@@ -38,18 +38,22 @@ export interface Point {
     },
     "media_url": string
   }
-const PresentationComponent= ({point}:{point:Point}) =>{
-    return (  
-          <Card style={{ width: '18rem'}}>
-            <Card.Img variant="top" src={point.media_url} className="card-img-top"/>
-            <Card.Body className="card-body">   
+const PresentationComponent= ({point} : {point:Point}) =>{
+    return (
+      <div className='w-96'>
+          <Card style={{ width: '100%'}}>
+            {point.media_url !== undefined && point.media_url !== "" ? 
+              <Card.Img variant="top" src={point.media_url} className="card-img-top"/> :
+              null
+            }
+            <Card.Body className="card-body">
                 <Card.Title>{point.name}</Card.Title>
                 <Card.Text>
                 {point.description}
                 </Card.Text>
-                <Button variant="success">Go</Button>
             </Card.Body>
             </Card>
+      </div>
           
     );
     }
