@@ -1,0 +1,19 @@
+import Carousel from 'react-bootstrap/Carousel';
+import PresentationComponent, {Point} from "./PresentationComponent"
+
+const CarrousselComponent = ({ pointList }: { pointList: Point[] }) => {
+  return (
+    <div style={{display: 'flex', justifyContent: 'center'}}>
+    <Carousel className="inline-flex items-center rounded-full">
+      {pointList.map(p =>
+        <Carousel.Item>
+          <PresentationComponent point={p}/>
+          <Carousel.Caption>
+          </Carousel.Caption>
+        </Carousel.Item>
+      )}
+    </Carousel>
+    </div>
+  );
+};
+export default CarrousselComponent;
