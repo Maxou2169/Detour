@@ -36,7 +36,7 @@ export interface Point {
       "age_category": string;
       "numerical_interest": number;
     },
-    media_url: any
+    "media_url": string
   }
 const PresentationComponent= ({point}:{point:Point}) =>{
     return (  
