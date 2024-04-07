@@ -11,7 +11,8 @@ import { ItineraryComponent } from "../components/ItineraryComponent";
 
 import { itineraryCriteriasBuilder, ItineraryCriterias } from "../components/ItineraryCriteriasComponent";
 import ItineraryCriteriasComponent from "../components/ItineraryCriteriasComponent";
-
+import CarrousselComponent from "../components/CarrousselComponent";
+import { pointList } from "../data_structures/dataCarrousel";
 export default function Home() {
   const router = useRouter();
   const [addr, setAddr] = useState<Address[]>([]);
@@ -35,6 +36,7 @@ export default function Home() {
         </div>
         <PointsMapComponent criterias={pointCriterias} className="text-black" />
       </div>
+      <CarrousselComponent pointList={pointList}/>
     </main>
   );
 }
