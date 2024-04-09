@@ -11,6 +11,7 @@ routingpy = "*"
 geojson = "*"
 rdp = "*"
 shapely = "*"
+python-dotenv = "*"
 
 [dev-packages]
 mongomock = "*"

@@ -2,14 +2,15 @@
 asgiref==3.8.1 ; python_version >= '3.8'
 certifi==2024.2.2 ; python_version >= '3.6'
 charset-normalizer==3.3.2 ; python_full_version >= '3.7.0'
-django==5.0.3
+django==5.0.4
 django-cors-headers==4.3.1
 dnspython==2.6.1 ; python_version >= '3.8'
 geojson==3.1.0
 idna==3.6 ; python_version >= '3.5'
 mongoengine==0.28.2
 numpy==1.26.4 ; python_version >= '3.9'
-pymongo==4.6.2 ; python_version >= '3.7'
+pymongo==4.6.3 ; python_version >= '3.7'
+python-dotenv==1.0.1
 rdp==0.8
 requests==2.31.0 ; python_version >= '3.7'
 routingpy==1.3.0
