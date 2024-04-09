@@ -27,7 +27,6 @@ const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrCompo
                     label: feature.properties.label,
                     coordinates: feature.geometry.coordinates
                 }));
-                console.log("Before set", addressesOptions)
                 setAddresses(addressesOptions);
             }
         }

@@ -9,7 +9,7 @@ interface ItineraryComponentProps {
 const ItineraryComponent = ({value, onChange, className} : ItineraryComponentProps) => {
     const addresses = value;
     if (addresses.length == 0) {
-        onChange([{label: "", coordinates : null}, {label: "", coordinates : null}, {label: "", coordinates : null}]);
+        onChange([{label: "", coordinates : null}, {label: "", coordinates : null}]);
     }
 
     const setAddressesTab = (index: number, value: Address) => {

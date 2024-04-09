@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -45,7 +44,7 @@ export default function ItineraryPage() {
                 return;
             }
 
-            const clientSidePayload: ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
+            const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
             setClientSidePayload(clientSidePayload);
 
             const serverPayload: ItineraryBackendRequestPayload = zip(clientSidePayload);
@@ -59,8 +58,9 @@ export default function ItineraryPage() {
             });
             const json = await response.json();
             setServerReponse(json);
-        } catch {
+        } catch (e) {
             alert("Erreur lors de la récupération des données.");
+            console.log(e);
             router.push("/");
         }
     };
@@ -73,10 +73,13 @@ export default function ItineraryPage() {
      * Triggers a redirect to make a new query to the backend and everything
      */
     const updateCriterias = () => {
-        fetchData();
+        if (clientSidePayload === undefined) {
+            return;
+        }
+        router.push(`/refresh?payload=${encodeURIComponent(JSON.stringify(clientSidePayload))}`);
     }
 
-    return <div>
+    return (<div>
         {(serverResponse == undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
             <div className="w-screen h-screen flex flex-row">
                 <div className="w-2/3">
@@ -84,13 +87,13 @@ export default function ItineraryPage() {
                 </div>
                 <div className="w-1/3 flex flex-col">
                     <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
-                        <ItineraryComponent value={clientSidePayload?.addresses} onChange={(value) => (console.log(value), setClientSidePayload({...clientSidePayload, addresses: value}))} className="pt-2"/>
-                        <PointCriteriasComponent value={clientSidePayload?.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
+                        <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => (console.log(value), setClientSidePayload({...clientSidePayload, addresses: value}))} className="pt-2"/>
+                        <PointCriteriasComponent value={clientSidePayload.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
                         <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=""/>
                         <button onClick={() => {updateCriterias()}}>Update</button>
                     </DropdownOnOffComponent>
                 </div>
             </div>
         )}
-    </div>
+    </div>);
 }
