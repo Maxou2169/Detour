@@ -83,8 +83,8 @@ export default function ItineraryPage() {
                 </div>
                 <div className="w-1/3 flex flex-col">
                     <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
-                        <ItineraryComponent value={clientSidePayload?.addresses} onChange={(value) => setClientSidePayload({...clientSidePayload, addresses: value})} className="pt-2"/>
-                        <PointCriteriasComponent value={clientSidePayload?.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
+                        <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => setClientSidePayload({...clientSidePayload, addresses: value})} className="pt-2"/>
+                        <PointCriteriasComponent value={clientSidePayload.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
                         <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=""/>
                         <button onClick={() => {updateCriterias()}}>Update</button>
                     </DropdownOnOffComponent>

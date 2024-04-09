@@ -4,9 +4,9 @@ from routing.views import Itinerary, _get_itinerary
 import math
 import functools
 import random
+import datetime
 
 INF = 10**9
-
 
 class Point():
     def __init__(self, coordinates : list[float], evaluation : float, value : DataPoint) -> None:
@@ -53,6 +53,14 @@ def sort_points_by_distance_to_line(points : list[list[float]], line : list[list
     '''
     return sorted(points, key=lambda x: closest_point_index_in_line(x, line))
 
+def datetime_is_in_point_openings(d : datetime.datetime, point : DataPoint) -> bool:
+    '''
+        Returns True if the datetime is in the opening hours of the point
+        Dastastrcutre of dates is :
+        {}
+    '''
+    return True
+
 class ItineraryFinder():
     def __init__(self, original_itinerary : Itinerary, points : list[DataPoint], criterias : dict) -> None:
         self.original_itinerary  = original_itinerary
@@ -95,18 +103,6 @@ class ItineraryFinder():
         # Point evaluation
         score += sum([point.evaluation for point in list_of_chosen_points]) * 1
 
-        # Total duration is inferior to the maximum
-        if "activities_duration" in self.criterias:
-            total_duration = sum([point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60 for point in list_of_chosen_points])
-            if total_duration > self.criterias["activities_duration"]["to"]:
-                score += 1 * INF
-        
-        # Must have element
-        if "must_have_element" in self.criterias:
-            for must_have in self.criterias["must_have_element"]:
-                if not any([point.value.criterias.simplified_tag == must_have["simplified_tag"] for point in list_of_chosen_points]):
-                    score += 1 * INF
-        
         # Total itinerary distance is inferior to the previous one
         new_itinerary_waypoints : list[list[float]] = [point.value.location.coordinates["coordinates"] for point in list_of_chosen_points] + self.criterias["__user_defined_waypoints"]
         new_itinerary_waypoints = sort_points_by_distance_to_line(new_itinerary_waypoints, self.original_itinerary["waypoints"])
@@ -116,6 +112,44 @@ class ItineraryFinder():
             score += 0.5 + (new_itin_distance - self.original_itinerary_distance) / self.original_itinerary_distance
         else:
             score += 0.5 - (self.original_itinerary_distance - new_itin_distance) / self.original_itinerary_distance
+
+        # Total duration is inferior to the maximum
+        if "activities_duration" in self.criterias:
+            total_duration = sum([point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60 for point in list_of_chosen_points])
+            if total_duration > self.criterias["activities_duration"]["to"]:
+                score += 1 * INF
+        
+        # Must have element
+
+        # For each point, know arround when he should happen
+        minutes_per_degree : float = 100
+        time : datetime.datetime = self.criterias["__start_time"]
+        estimated_sart_point_of_event : list[datetime.datetime] = []
+        index_of_current_waypoint = 0
+        for point in list_of_chosen_points:
+            # For each point of the user_defined_waypoints, we add to the time @ 70kph, and when at a point we store a "commit" and then add the time of the activity
+            while new_itinerary_waypoints[index_of_current_waypoint] != point.coordinates and index_of_current_waypoint < len(new_itinerary_waypoints) - 1:
+                time += datetime.timedelta(minutes=minutes_per_degree * _distance(new_itinerary_waypoints[index_of_current_waypoint], new_itinerary_waypoints[index_of_current_waypoint + 1]))
+                index_of_current_waypoint += 1
+            estimated_sart_point_of_event.append(time)
+            time += datetime.timedelta(minutes=point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60)
+        
+        if "must_have_element" in self.criterias:
+            for must_have in self.criterias["must_have_element"]:
+                # If no point matches the criteria
+                if not any([point.value.criterias.simplified_tag == must_have["simplified_tag"] for point in list_of_chosen_points]):
+                    score += 1 * INF
+                else:
+                    for point in filter(lambda x: x.value.criterias.simplified_tag == must_have["simplified_tag"], list_of_chosen_points):
+                        # If the point is a the right time
+                        if datetime_is_in_point_openings(estimated_sart_point_of_event[[point.value.criterias.simplified_tag for point in list_of_chosen_points].index(must_have["simplified_tag"])], must_have):
+                            score += 1
+                    if not datetime_is_in_point_openings(estimated_sart_point_of_event[[point.value.criterias.simplified_tag for point in list_of_chosen_points].index(must_have["simplified_tag"])], must_have):
+                        score += 1 * INF
+            
+        # Diversity in terms of category
+        diversity_score = len(set([point.value.criterias.simplified_tag for point in list_of_chosen_points])) / len(list_of_chosen_points)
+        score += 1 - diversity_score
 
         return score
 
