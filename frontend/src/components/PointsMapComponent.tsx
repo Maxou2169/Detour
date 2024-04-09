@@ -33,12 +33,16 @@ const PointsMapComponent = ({ className, criterias }) => {
       console.error("La géolocalisation n'est pas prise en charge par ce navigateur.");
     }
 
-    const map = L.map("map").setView([latitude, longitude], zoom);
+    const map = L.map("map", {zoomControl: false}).setView([latitude, longitude], zoom); // comme ça on peut le replacer directement à droite
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       minZoom: 10,
       maxZoom: 19,
       attribution:
         '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    L.control.zoom({
+      position: 'topright'
     }).addTo(map);
 
     mapRef.current = map;
@@ -280,8 +284,20 @@ const PointsMapComponent = ({ className, criterias }) => {
     };
 
   return (
-    <div>
-      <label htmlFor="avis">Choisissez l&quot;évaluation minimal:</label>
+    <div className="w-full h-full">
+      <div
+        id="map"
+        className={className}
+        style={{ height: "100%", width: "100%" }}
+      ></div>
+    </div>
+  );
+};
+
+export default PointsMapComponent;
+
+/**
+ *       <label htmlFor="avis">Choisissez l&quot;évaluation minimal:</label>
       <select id="avis" name="avis" onChange={handleAvisChange}>
         <option value="1">1</option>
         <option value="2">2</option>
@@ -289,13 +305,4 @@ const PointsMapComponent = ({ className, criterias }) => {
         <option value="4">4</option>
         <option value="5">5</option>
       </select>
-      <div
-        id="map"
-        className={className}
-        style={{ height: "400px", width: "100%" }}
-      ></div>
-    </div>
-  );
-};
-
-export default PointsMapComponent;
+ */
