@@ -1,3 +1,4 @@
+'use client'
 import { FormEvent, useEffect, useState } from "react";
 
 interface Address {
@@ -14,7 +15,7 @@ interface ACAddrComponentProps {
 const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrComponentProps) => {
     const [randomID, setRandomID] = useState<string>(Math.floor(Math.random()*100000).toString());
     const [addresses, setAddresses] = useState<Address[]>([]);
-    
+
     useEffect(() => {
         const f = async () => {
             const callUrl = process.env.NEXT_PUBLIC_API_URL + '/autocomplete_address/proxy?' + new URLSearchParams({ addr: value.label });
@@ -42,9 +43,8 @@ const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrCompo
     }
 
     return (
-        <div style={{position: 'relative'}}>
-            <input list={randomID} className={className} value={value.label} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}/>
-            <span style={{position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', color: 'gray'}}>{'Entrez une adresse...'}</span>
+        <div>
+            <input list={randomID} placeholder="Entrez une adresse..." className={className} value={value.label} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}/>
             <datalist id={randomID} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}>
                 {addresses?.map((address, index) => 
                     <option key={index} value={address.label}>{address.label}</option>

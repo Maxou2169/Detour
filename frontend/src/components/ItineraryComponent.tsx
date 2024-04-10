@@ -62,7 +62,7 @@ const ItineraryComponent = ({value, onChange, className} : ItineraryComponentPro
                     <button className="text-gray-600 bg-transparent absolute right-16 bottom-2 z-50" onClick={() => moveUp(index)}>↑</button>
                 )}
                 {index < addresses.length - 1 && (
-                    <button className="text-gray-600 bg-transparent absolute right-26 bottom-2 z-50" onClick={() => moveDown(index)}>↓</button>
+                    <button className="text-gray-600 bg-transparent absolute right-20 bottom-2 z-50" onClick={() => moveDown(index)}>↓</button>
                 )}
             </div>
         );
