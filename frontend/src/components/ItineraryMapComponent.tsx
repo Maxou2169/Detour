@@ -9,8 +9,6 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
     useEffect(() => {
         const L = require('leaflet');
 
-        console.log("adresses",add)
-
         const lat_dep = add[0].coordinates[1];
         const long_dep = add[0].coordinates[0];
         const lat_arr = add[add.length - 1].coordinates[1];
@@ -32,30 +30,35 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
             popupAnchor: [0, -24],
           });
 
-        L.circleMarker([lat_dep, long_dep], {
-            radius: 10,
-            color: 'blue',
-            fillColor: 'blue',
-            fillOpacity: 1,
-        }).addTo(map);
+          const inter = new L.Icon({
+            iconUrl: '/epingle.png',
+            iconSize: [50, 50],
+            popupAnchor: [0, -24],
+          });
 
-        L.circleMarker([lat_arr, long_arr], {
-            radius: 10,
-            color: 'red',
-            fillColor: 'red',
-            fillOpacity: 1,
-        }).addTo(map);
+          const dep_arr = new L.Icon({
+            iconUrl: '/bleu.png',
+            iconSize: [75, 75],
+            popupAnchor: [0, -24],
+          });
+
+        L.marker([lat_dep, long_dep], {
+            icon : dep_arr
+        }).bindPopup(`<strong> Départ : <br></strong>${add[0].label} </strong>
+                    <br> Coordonnées : ${lat_dep}, ${long_dep}`).addTo(map);
+
+        L.marker([lat_arr, long_arr], {
+            icon : dep_arr
+        }).bindPopup(`<strong> Arrivée : <br></strong>${add[add.length - 1].label} </strong>
+        <br> Coordonnées : ${lat_arr}, ${long_arr}`).addTo(map);
 
         for(let i = 1 ; i < add.length - 1 ; i +=1) {
-            console.log(add[i])
             if(add[i].coordinates != null) {
-                console.log("hey");
                 L.circleMarker([add[i].coordinates[1], add[i].coordinates[0]], {
-                    radius: 8,
-                    color: 'orange',
-                    fillColor: 'orange',
-                    fillOpacity: 1,
-                }).addTo(map);
+                    fillOpacity: 0.5
+                }).bindPopup(`<strong> Etape n°${i} :</strong>
+                <br>${add[i].label} </strong>
+                <br> Coordonnées : ${add[i].coordinates[1]}, ${add[i].coordinates[0]}`).addTo(map);
             }
         }
 
