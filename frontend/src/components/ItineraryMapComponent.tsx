@@ -122,6 +122,9 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
                                 i += 1;
                             }
                         }
+                        if(interet_etoile === undefined) {
+                            interet_etoile = `Non noté`
+                        }
                         daysOfWeekHTML += `du ${daysOfWeekFrench[tab[0]]} au ${daysOfWeekFrench[tab[i - 1]]} : ${opens} - ${closes} <br>`;
                         let customPopupOptions = { autoPan: false };
                         marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
@@ -132,7 +135,7 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
                         let customPopupOptions = { autoPan: false };
                         marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
                         <strong>Description : </strong>${place.description}<br>
-                        `, customPopupOptions);
+                        <strong>Notre note : ${interet_etoile} étoile(s)`, customPopupOptions);
                     }
                 }
             }
