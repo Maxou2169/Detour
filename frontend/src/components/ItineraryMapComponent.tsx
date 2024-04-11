@@ -2,6 +2,8 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
+import ShowPointItineraryComponent from "./ShowPointItineraryComponent";
+import ReactDOMServer from 'react-dom/server';
 
 const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCriterias, response }) => {
     const mapRef = useRef(null);
@@ -68,27 +70,6 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
 
         // Afficher les points d'intérêt
         response.points.forEach((place) => {
-            let interet = place.criterias.numerical_interest;
-            let interet_etoile;
-            switch (true) {
-                case interet >= 0.9:
-                    interet_etoile = 5;
-                    break;
-                case (interet >= 0.85 && interet < 0.9):
-                    interet_etoile = 4;
-                    break;
-                case (interet < 0.85 && interet >= 0.5):
-                    interet_etoile = 3;
-                    break;
-                case (interet < 0.5 && interet >= 0.3):
-                    interet_etoile = 2;
-                    break;
-                case interet < 0.3:
-                    interet_etoile = 1;
-                    break;
-                default:
-                    break;
-            }
             const marker = L.marker(
                 [
                     place.location.coordinates.coordinates[1],
@@ -125,20 +106,13 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
                                 i += 1;
                             }
                         }
-                        if(interet_etoile === undefined) {
-                            interet_etoile = `Non noté`
-                        }
                         daysOfWeekHTML += `du ${daysOfWeekFrench[tab[0]]} au ${daysOfWeekFrench[tab[i - 1]]} : ${opens} - ${closes} <br>`;
                         let customPopupOptions = { autoPan: false };
-                        marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
-                        <strong>Description : </strong>${place.description} <br>
-                        <strong>Horaire : </strong> <br>${daysOfWeekHTML}
-                        <strong>Notre note : ${interet_etoile} étoile(s)`, customPopupOptions);
+                        marker.bindPopup(ReactDOMServer.renderToString(<ShowPointItineraryComponent point={place} />)+`
+                              <strong>Horaire : </strong> <br>${daysOfWeekHTML}`, customPopupOptions);
                     } else {
                         let customPopupOptions = { autoPan: false };
-                        marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
-                        <strong>Description : </strong>${place.description}<br>
-                        <strong>Notre note : ${interet_etoile} étoile(s)`, customPopupOptions);
+                        marker.bindPopup(ReactDOMServer.renderToString(<ShowPointItineraryComponent point={place} />), customPopupOptions);
                     }
                 }
             }

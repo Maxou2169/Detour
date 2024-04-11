@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef} from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import ShowPointItineraryComponent from "./ShowPointItineraryComponent";
+import ReactDOMServer from 'react-dom/server';
 
 const PointsMapComponent = ({ className, criterias }) => {
   const [latitude, setLatitude] = useState("45.75815078785669");
@@ -260,18 +262,14 @@ const PointsMapComponent = ({ className, criterias }) => {
                   let customPopupOptions = {
                     autoPan: false
                   };
-                  marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
-                              <strong>Description : </strong>${place.description} <br>
-                              <strong>Horaire : </strong> <br>${daysOfWeekHTML}
-                              <strong>Notre note : ${interet_etoile} étoile(s)`,customPopupOptions);
+                  marker.bindPopup(ReactDOMServer.renderToString(<ShowPointItineraryComponent point={place} />)+
+                              `<strong>Horaire : </strong> <br>${daysOfWeekHTML}`, customPopupOptions);
                 }
                 else {
                   let customPopupOptions = {
                     autoPan: false 
                   };
-                  marker.bindPopup(`<strong>Nom : </strong>${place.name} <br> 
-                              <strong>Description : </strong>${place.description}<br>
-                              <strong>Notre note : ${interet_etoile} étoiles`,customPopupOptions);
+                  marker.bindPopup(ReactDOMServer.renderToString(<ShowPointItineraryComponent point={place} />), customPopupOptions);
                 }
             }
           }}
