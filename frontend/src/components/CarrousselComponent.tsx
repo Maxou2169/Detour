@@ -1,5 +1,6 @@
 import Carousel from 'react-bootstrap/Carousel';
 import PresentationComponent, {Point} from "./PresentationComponent"
+import ShowPointItineraryComponent from './ShowPointItineraryComponent';
 
 const CarrousselComponent = ({ pointList }: { pointList: Point[] }) => {
   return (

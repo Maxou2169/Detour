@@ -1,6 +1,7 @@
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import React from 'react';
 export interface Point {
     "_id": {
       "$oid": string;
@@ -31,12 +32,16 @@ export interface Point {
       },
       "dayOfWeek": string[];
     }[];
+    "review": {
+      "rating": number;
+      "type": string;
+    }|null
     "criterias": {
       "estimated_duration": number;
       "age_category": string;
       "numerical_interest": number;
-    },
-    "media_url": string
+    }|null,
+    "media_url": string|null
   }
 const PresentationComponent= ({point} : {point:Point}) =>{
     return (

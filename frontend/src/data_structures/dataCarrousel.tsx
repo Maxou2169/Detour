@@ -47,6 +47,10 @@ export const pointList=[
             ]
           }
         ],
+        "review": {
+          "rating": 2,
+          "type": "2 étoiles"
+        },
         "criterias": {
           "estimated_duration": 120,
           "age_category": "baby",
@@ -131,6 +135,10 @@ export const pointList=[
             ]
           }
         ],
+        "review": {
+          "rating": 2,
+          "type": "2 étoiles"
+        },
         "criterias": {
           "estimated_duration": 120,
           "age_category": "baby",
@@ -185,6 +193,10 @@ export const pointList=[
             ]
           }
         ],
+        "review": {
+          "rating": 2,
+          "type": "2 étoiles"
+        },
         "criterias": {
           "estimated_duration": 120,
           "age_category": "baby",
