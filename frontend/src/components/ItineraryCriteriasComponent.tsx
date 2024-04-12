@@ -76,8 +76,11 @@ const MustHaveElementComponent = ({
   onChange,
   className,
 }: MustHaveElementComponentProps) => {
+
   const minutesToHoursMinutes = (minutes: number) => {
-    return `${Math.floor(minutes / 60)}:${minutes % 60}`;
+    const hours = Math.floor(minutes / 60);
+    const minutesPart = minutes % 60;
+    return `${String(hours).padStart(2, '0')}:${String(minutesPart).padStart(2, '0')}`;
   };
 
   const hoursMinutesToMinutes = (hoursMinutes: string) => {
@@ -115,13 +118,14 @@ const MustHaveElementComponent = ({
                 type="time"
                 value={minutesToHoursMinutes(value.period.from)}
                 onChange={(e) => {
+                  (console.log(e.target.value),
                     onChange({
                     ...value,
                     period: {
                         from: hoursMinutesToMinutes(e.target.value),
                         to: value.period.to,
                     },
-                    });
+                    }));
                 }}
                 />
                 <input
