@@ -70,7 +70,7 @@ class ItineraryFinder():
 
         self.points : Point = [Point(point.location.coordinates["coordinates"], self.evaluate_point(point), point) for point in points]
         #A zone, in degrees, where we consider that two points are neighbours
-        self.NEIGHBOUR_ZONE = 0.02 # TODO Better calculation - 2km for now
+        self.NEIGHBOUR_ZONE = 0.005 # TODO Better calculation - 5km for now
 
         self.neighbours : dict[Point, list[Point]] = {point : self.find_neighbours(point) for point in self.points}
 
@@ -95,13 +95,32 @@ class ItineraryFinder():
         f_distance = _distance_to_line(point.location.coordinates["coordinates"], self.original_itinerary["waypoints"]) / _length_of_line(self.original_itinerary["waypoints"])
         return numerical_interest + f_distance
 
+    def __estimate_start_time_of_points(self, list_of_chosen_points : list[Point], new_itinerary_waypoints : list[list[float]]) -> list[datetime.datetime]:
+        '''
+            Returns the estimated start time of the points
+        '''
+        # For each point, know arround when he should happen
+        minutes_per_degree : float = 100
+        time : datetime.datetime = self.criterias["__start_time"]
+        estimated_sart_point_of_event : list[datetime.datetime] = []
+        index_of_current_waypoint = 0
+        for point in list_of_chosen_points:
+            # For each point of the user_defined_waypoints, we add to the time @ 70kph, and when at a point we store a "commit" and then add the time of the activity
+            while new_itinerary_waypoints[index_of_current_waypoint] != point.coordinates and index_of_current_waypoint < len(new_itinerary_waypoints) - 1:
+                time += datetime.timedelta(minutes=minutes_per_degree * _distance(new_itinerary_waypoints[index_of_current_waypoint], new_itinerary_waypoints[index_of_current_waypoint + 1]))
+                index_of_current_waypoint += 1
+            estimated_sart_point_of_event.append(time)
+            time += datetime.timedelta(minutes=point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60)
+        return estimated_sart_point_of_event
+
     def evaluate_itinerary(self, list_of_chosen_points : list[Point]) -> float:
         '''
             Returns the score of an itinerary
         '''
         score = 0
         # Point evaluation
-        score += sum([point.evaluation for point in list_of_chosen_points]) * 1
+        # 5 - (0.9+0.8+.7+.7)
+        score += (len(list_of_chosen_points) - sum([point.evaluation for point in list_of_chosen_points])) * 1
 
         # Total itinerary distance is inferior to the previous one
         new_itinerary_waypoints : list[list[float]] = [point.value.location.coordinates["coordinates"] for point in list_of_chosen_points] + self.criterias["__user_defined_waypoints"]
@@ -120,31 +139,22 @@ class ItineraryFinder():
                 score += 1 * INF
         
         # Must have element
-
-        # For each point, know arround when he should happen
-        minutes_per_degree : float = 100
-        time : datetime.datetime = self.criterias["__start_time"]
-        estimated_sart_point_of_event : list[datetime.datetime] = []
-        index_of_current_waypoint = 0
-        for point in list_of_chosen_points:
-            # For each point of the user_defined_waypoints, we add to the time @ 70kph, and when at a point we store a "commit" and then add the time of the activity
-            while new_itinerary_waypoints[index_of_current_waypoint] != point.coordinates and index_of_current_waypoint < len(new_itinerary_waypoints) - 1:
-                time += datetime.timedelta(minutes=minutes_per_degree * _distance(new_itinerary_waypoints[index_of_current_waypoint], new_itinerary_waypoints[index_of_current_waypoint + 1]))
-                index_of_current_waypoint += 1
-            estimated_sart_point_of_event.append(time)
-            time += datetime.timedelta(minutes=point.value.criterias.estimated_duration if point.value.criterias.estimated_duration is not None else 60)
-        
+        # All the points expressed in minutes in the current day
+        estimated_sart_point_of_event = [(x.hour *60 + x.minute) for x in self.__estimate_start_time_of_points(list_of_chosen_points, new_itinerary_waypoints)]
         if "must_have_element" in self.criterias:
             for must_have in self.criterias["must_have_element"]:
                 # If no point matches the criteria
                 if not any([point.value.criterias.simplified_tag == must_have["simplified_tag"] for point in list_of_chosen_points]):
                     score += 1 * INF
                 else:
-                    for point in filter(lambda x: x.value.criterias.simplified_tag == must_have["simplified_tag"], list_of_chosen_points):
-                        # If the point is a the right time
-                        if datetime_is_in_point_openings(estimated_sart_point_of_event[[point.value.criterias.simplified_tag for point in list_of_chosen_points].index(must_have["simplified_tag"])], must_have):
-                            score += 1
-                    if not datetime_is_in_point_openings(estimated_sart_point_of_event[[point.value.criterias.simplified_tag for point in list_of_chosen_points].index(must_have["simplified_tag"])], must_have):
+                    found_ok_point : bool = False
+                    for point in filter(lambda x: x[1].value.criterias.simplified_tag == must_have["simplified_tag"], enumerate(list_of_chosen_points)):
+                        # If the point is not in the right time
+                        if must_have["start_time"] <= estimated_sart_point_of_event[point[0]] <= must_have["end_time"]:
+                            print("HOURRAY")
+                            found_ok_point = True
+                            break
+                    if not found_ok_point:
                         score += 1 * INF
             
         # Diversity in terms of category
@@ -161,20 +171,28 @@ class ItineraryFinder():
         evaluation : float = 1000 * INF
         has_changed : bool = True
         while has_changed:
+            print("Iteration")
             has_changed = False
             for idx, point in enumerate(chosen_points):
-                for neighbour in self.neighbours[point]:
+                for idx_n, neighbour in enumerate(self.neighbours[point]):
                     # Assure that the point is not yet stored in the choices
                     if hash(neighbour) in [hash(point) for point in chosen_points]:
+                        print("Already in")
                         continue
                     copy = chosen_points.copy()
-                    copy_eval = self.evaluate_itinerary(copy)
                     copy[idx] = neighbour
+                    copy_eval = self.evaluate_itinerary(copy)
+                    print(f"[{idx}/{len(chosen_points)}] - Neighbours : {idx_n}/{len(self.neighbours[point])} - [Before {evaluation:.3f} -- After {copy_eval:.3f}] or in INFs : {evaluation / INF:.2f} - {neighbour.value.criterias.simplified_tag}")
+                    # If the eval is better 
                     if copy_eval < evaluation:
                         evaluation = copy_eval
                         chosen_points[idx] = neighbour
                         has_changed = True
-                        break
+                        # If the eval is still not optimal (meaning > INF), we keep looking
+                        if copy_eval < INF:
+                            break
+        
         chosen_points = sorted(chosen_points, key=lambda x: closest_point_index_in_line(x.coordinates, self.original_itinerary["waypoints"]))
+        print(f"Score when returning the itinerary : {evaluation:.3f} or in INFs : {evaluation / INF:.2f}")
         return [point.value for point in chosen_points]
     

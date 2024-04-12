@@ -9,7 +9,7 @@ import shapely
 import geojson
 import json
 
-RADIUS_IN_DEGREES = 0.02
+RADIUS_IN_DEGREES = 0.05
 
 def get_points_mapping(request : HttpRequest) -> JsonResponse:
     '''
@@ -40,16 +40,17 @@ def get_points_mapping(request : HttpRequest) -> JsonResponse:
     # Loading points
     initial_itinerary : Itinerary = _get_itinerary(user_defined_waypoints)
     englobing_polygon : shapely.Polygon = shapely.LineString(initial_itinerary["waypoints"]).buffer(RADIUS_IN_DEGREES)
-    point_criterias_q : Q = _parse_criterias_to_query(json_request["criterias"]["point"])
+    #point_criterias_q : Q = _parse_criterias_to_query(json_request["criterias"]["point"])
+    point_criterias_q : Q = Q()
     point_criterias_q &= Q(location__coordinates__geo_within_polygon=list(englobing_polygon.exterior.coords))
     point_criterias_q &= Q(criterias__exists=True)
     points : list[DataPoint] = list(DataPoint.objects(point_criterias_q)) # No lazy loading
-    
+    points = filter(lambda p: p.criterias.simplified_tag is not None not in user_defined_waypoints, points)
     # Searching an itinerary
     importances = {
         "numerical_interest": 1,
         }
-    itinerary_criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints, "__start_time": datetime.datetime.now()}, **json_request["criterias"]}
+    itinerary_criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints, "__start_time": datetime.datetime.now()}, **json_request["criterias"]["itinerary"]}
     itin_finder : ItineraryFinder = ItineraryFinder(initial_itinerary, points, itinerary_criterias)
     itinerary_points : list[DataPoint] = itin_finder.find_itinerary()
 

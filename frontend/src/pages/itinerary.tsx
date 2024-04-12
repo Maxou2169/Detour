@@ -48,6 +48,7 @@ export default function ItineraryPage() {
                 setClientSidePayload(clientSidePayload);
     
                 const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
+                console.log("AAA " +JSON.stringify(serverPayload));
                 const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
                     headers: {
                         Accept: "application/json",
