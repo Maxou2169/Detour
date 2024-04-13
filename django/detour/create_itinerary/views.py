@@ -1,6 +1,6 @@
 from django.http import HttpRequest, JsonResponse, HttpResponseBadRequest
 from detour.models import *
-from .ItineraryFinder import ItineraryFinder, sort_points_by_distance_to_line
+from .ItineraryFinder import ItineraryFinder, sort_points_by_position_to_line, NotEnoughChoiceProvidedException
 from search_points.views import _parse_criterias_to_query
 from routing.views import _get_itinerary, Itinerary
 from search_points.views import _serialize_point_to_json
@@ -37,25 +37,32 @@ def get_points_mapping(request : HttpRequest) -> JsonResponse:
     json_request = json.loads(request.body)
     user_defined_waypoints : list[list[float]] = json_request["geoJsonWaypoints"]["coordinates"]
     
-    # Loading points
-    initial_itinerary : Itinerary = _get_itinerary(user_defined_waypoints)
-    englobing_polygon : shapely.Polygon = shapely.LineString(initial_itinerary["waypoints"]).buffer(RADIUS_IN_DEGREES)
-    #point_criterias_q : Q = _parse_criterias_to_query(json_request["criterias"]["point"])
-    point_criterias_q : Q = Q()
-    point_criterias_q &= Q(location__coordinates__geo_within_polygon=list(englobing_polygon.exterior.coords))
-    point_criterias_q &= Q(criterias__exists=True)
-    points : list[DataPoint] = list(DataPoint.objects(point_criterias_q)) # No lazy loading
-    points = filter(lambda p: p.criterias.simplified_tag is not None not in user_defined_waypoints, points)
-    # Searching an itinerary
-    importances = {
-        "numerical_interest": 1,
-        }
-    itinerary_criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints, "__start_time": datetime.datetime.now()}, **json_request["criterias"]["itinerary"]}
-    itin_finder : ItineraryFinder = ItineraryFinder(initial_itinerary, points, itinerary_criterias)
-    itinerary_points : list[DataPoint] = itin_finder.find_itinerary()
+    correct = False
+    search_radius = RADIUS_IN_DEGREES
+    # In case some must have criterias cannot be validated in such a small zone
+    while not correct:
+        try:
+            # Loading points
+            initial_itinerary : Itinerary = _get_itinerary(user_defined_waypoints)
+            englobing_polygon : shapely.Polygon = shapely.LineString(initial_itinerary["waypoints"]).buffer(RADIUS_IN_DEGREES)
+            #point_criterias_q : Q = _parse_criterias_to_query(json_request["criterias"]["point"])
+            point_criterias_q : Q = Q()
+            point_criterias_q &= Q(location__coordinates__geo_within_polygon=list(englobing_polygon.exterior.coords))
+            point_criterias_q &= Q(criterias__exists=True)
+            points : list[DataPoint] = list(DataPoint.objects(point_criterias_q)) # No lazy loading
+            points = filter(lambda p: p.criterias.simplified_tag is not None not in user_defined_waypoints, points)
 
+
+            itinerary_criterias : dict = {**{"__user_defined_waypoints": user_defined_waypoints, "__start_time": datetime.datetime.now()}, **json_request["criterias"]["itinerary"]}
+            itin_finder : ItineraryFinder = ItineraryFinder(initial_itinerary, points, itinerary_criterias)
+            itinerary_points : list[DataPoint] = itin_finder.find_itinerary()
+            correct = True
+        except NotEnoughChoiceProvidedException as e:
+            print(search_radius, e)
+            search_radius *= 1.1 # Up by ten % at each time
+    
     new_itinerary_waypoints : list[list[float]] = [point.location.coordinates["coordinates"] for point in itinerary_points] + user_defined_waypoints
-    new_itinerary_waypoints = sort_points_by_distance_to_line(new_itinerary_waypoints, initial_itinerary["waypoints"])
+    new_itinerary_waypoints = sort_points_by_position_to_line(new_itinerary_waypoints, initial_itinerary["waypoints"])
     new_itinerary = _get_itinerary(new_itinerary_waypoints)
 
     # Extraire les points de l'itinéraire
