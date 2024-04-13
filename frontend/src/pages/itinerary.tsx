@@ -37,52 +37,62 @@ export default function ItineraryPage() {
     }
 
     useEffect(() => {
-        const stringPayload = getPayloadFromUrl(router.asPath, "payload");
+        (async () => {const stringPayload = getPayloadFromUrl(router.asPath, "payload");
         if (stringPayload === null) {
             router.push("/");
         }
 
         const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
         setClientSidePayload(clientSidePayload);
-    }, [])
 
-    useEffect(() => {
-        (async () => {
-            try {
-                if (clientSidePayload === undefined) {
-                    return;
-                }
-                const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
-                console.log("AAA " +JSON.stringify(serverPayload));
-                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json",
-                    },
-                    method: "POST",
-                    body: JSON.stringify(serverPayload),
-                })
-                const json = await response.json();
-                setServerReponse(json);
-            } catch {
-                alert("Erreur lors de la récupération des données");
-                router.push("/");
+        try {
+            if (clientSidePayload === undefined) {
                 return;
             }
+            const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
+            console.log("AAA " +JSON.stringify(serverPayload));
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+                method: "POST",
+                body: JSON.stringify(serverPayload),
+            })
+            const json = await response.json();
+            setServerReponse(json);
+        } catch {
+            alert("Erreur lors de la récupération des données");
+            router.push("/");
+            return;
+        }
         })();
-    }, [clientSidePayload]);
+    }, []);
 
+    /**
+     * Triggers a redirect to make a new query to the backend and everything
+     */
+        const updateCriterias = () => {
+            if (clientSidePayload === undefined) {
+                return;
+            }
+            router.push(`/refresh?payload=${encodeURIComponent(JSON.stringify(clientSidePayload))}`);
+        }
+    
     return (<div>
         {(serverResponse == undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
-            <div className="w-screen h-screen max-h-screen flex flex-row">
+            <div className="w-screen h-screen max-h-screen max-w-screen flex flex-row">
                 <div className="w-2/3">
                     <ItineraryMapComponent className="map" adresses={clientSidePayload.addresses} response={serverResponse} />
                 </div>
                 <div className="w-1/3 flex flex-col">
-                    <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
+                    <DropdownOnOffComponent title="Modifiez vos critères" className="mt-2 shadow-md" checked={false}>
                         <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => setClientSidePayload({...clientSidePayload, addresses: value})} className="pt-2"/>
                         <PointCriteriasComponent value={clientSidePayload.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
-                        <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=""/>
+                        <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=" mt-1"/>
+                        <div className="flex flex-row justify-end mt-1">
+                            <button onClick={() => updateCriterias()} className="block px-3 py-2 bg-green-600 text-white rounded-md">Recalculer l&apos;itinéraire</button>
+                        </div>
                     </DropdownOnOffComponent>
                     <div className="max-h-full h-full flex flex-col justify-evenly  w-5/6 gap-3 mx-auto mt-3 overflow-auto">
                         {serverResponse.points.map((point, index) => <ShowPointItineraryComponent key={index} point={point} />)}

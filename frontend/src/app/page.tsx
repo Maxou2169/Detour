@@ -94,8 +94,9 @@ export default function Home() {
         </div>
         <PointsMapComponent criterias={pointCriterias} className="text-black" />
         <div className="my-8">
-          <h2 className="text-xl text-gray-900">Découvrez nos points d'intérêt</h2>
+          <h2 className="text-xl text-gray-900">Découvrez nos points d&apos;intérêt</h2>
           <CarrousselComponent pointList={pointList}/>
+          <p className="text-right mt-1"><Link href="/map">En découvrir plus...</Link></p>
         </div>
       </div>
       <footer className="text-center text-gray-600">
