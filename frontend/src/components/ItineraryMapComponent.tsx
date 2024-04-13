@@ -1,22 +1,34 @@
 // @ts-nocheck
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import ShowPointItineraryComponent from "./ShowPointItineraryComponent";
 import ReactDOMServer from 'react-dom/server';
+import { Address } from "./AutocompleteAddressComponents";
 
-const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCriterias, response }) => {
+interface ItineraryMapComponentProps {
+    className?: string;
+    adresses: Address[];
+    response: object;
+}
+
+const ItineraryMapComponent = ({ className, adresses, response }) => {
     const mapRef = useRef(null);
+    const [L, setL] = useState(require('leaflet'));
 
+    // Initialisation de la map
     useEffect(() => {
-        const L = require('leaflet');
+    }, []);
 
-        const lat_dep = add[0].coordinates[1];
-        const long_dep = add[0].coordinates[0];
-        const lat_arr = add[add.length - 1].coordinates[1];
-        const long_arr = add[add.length - 1].coordinates[0];
+    // onChange sur response
+    useEffect(() => {
+        const latStart = response.itinerary.geometry.coordinates[0][0];
+        const longStart = response.itinerary.geometry.coordinates[0][1];
 
-        const map = L.map("map").setView([lat_dep, long_dep], 13);
+        const latEnd = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][0];
+        const longEnd = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][1];
+        
+        const map = L.map("map").setView([lat_dep, long_dep], 13)
         mapRef.current = map;
 
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -46,21 +58,21 @@ const ItineraryMapComponent = ({ className, add, pointCriterias, itineraireCrite
 
         L.marker([lat_dep, long_dep], {
             icon : dep_arr
-        }).bindPopup(`<strong> Départ : <br></strong>${add[0].label} </strong>
+        }).bindPopup(`<strong> Départ : <br></strong>${adresses[0].label} </strong>
                     <br> Coordonnées : ${lat_dep}, ${long_dep}`).addTo(map);
 
         L.marker([lat_arr, long_arr], {
             icon : dep_arr
-        }).bindPopup(`<strong> Arrivée : <br></strong>${add[add.length - 1].label} </strong>
+        }).bindPopup(`<strong> Arrivée : <br></strong>${adresses[adresses.length - 1].label} </strong>
         <br> Coordonnées : ${lat_arr}, ${long_arr}`).addTo(map);
 
-        for(let i = 1 ; i < add.length - 1 ; i +=1) {
-            if(add[i].coordinates != null) {
-                L.circleMarker([add[i].coordinates[1], add[i].coordinates[0]], {
+        for(let i = 1 ; i < adresses.length - 1 ; i +=1) {
+            if(adresses[i].coordinates != null) {
+                L.circleMarker([adresses[i].coordinates[1], adresses[i].coordinates[0]], {
                     fillOpacity: 0.5
                 }).bindPopup(`<strong> Etape n°${i} :</strong>
-                <br>${add[i].label} </strong>
-                <br> Coordonnées : ${add[i].coordinates[1]}, ${add[i].coordinates[0]}`).addTo(map);
+                <br>${adresses[i].label} </strong>
+                <br> Coordonnées : ${adresses[i].coordinates[1]}, ${adresses[i].coordinates[0]}`).addTo(map);
             }
         }
 

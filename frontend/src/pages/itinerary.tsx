@@ -85,7 +85,7 @@ export default function ItineraryPage() {
         {(serverResponse == undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
             <div className="w-screen h-screen flex flex-row">
                 <div className="w-2/3">
-                    <ItineraryMapComponent className="map" add={clientSidePayload?.addresses} pointCriterias = {clientSidePayload?.pointCriterias} itineraireCriterias = {clientSidePayload.itineraryCriterias} response= {serverResponse}></ItineraryMapComponent>
+                    <ItineraryMapComponent className="map" adresses={clientSidePayload.addresses} response={serverResponse} />
                 </div>
                 <div className="w-1/3 flex flex-col">
                     <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
