@@ -8,7 +8,6 @@ import DropdownOnOffComponent from "../components/DropdownOnOffComponent";
 import PointsMapComponent from "../components/PointsMapComponent";
 import { ItineraryComponent } from "../components/ItineraryComponent";
 
-
 import { itineraryCriteriasBuilder, ItineraryCriterias } from "../components/ItineraryCriteriasComponent";
 import ItineraryCriteriasComponent from "../components/ItineraryCriteriasComponent";
 import CarrousselComponent from "../components/CarrousselComponent";

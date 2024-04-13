@@ -153,7 +153,7 @@ const PointCriteriasComponent = ({ className , onChange }) => {
     setCategorie(event.target.value);
     generateCriterias();
   };
-
+ 
   function handleTagsChange(event) {
     const { value, checked } = event.target;
     if (checked) {
