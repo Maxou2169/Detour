@@ -35,11 +35,32 @@ export default function ItineraryPage() {
         return params.get(param);
     }
 
-    const fetchData = async () => {
-        try {
-            // Vérifier si la charge de la requête existe ou rediriger vers la page d'accueil
-            const stringPayload = getPayloadFromUrl(router.asPath, "payload");
-            if (stringPayload === null) {
+    useEffect(() => {
+        (async () => {
+            try {
+                // Verify query paylaod exists or redirect to home
+                const stringPayload = getPayloadFromUrl(router.asPath, "payload");
+                if (stringPayload === null) {
+                    router.push("/");
+                }
+    
+                const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
+                setClientSidePayload(clientSidePayload);
+    
+                const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
+                console.log("AAA " +JSON.stringify(serverPayload));
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
+                    },
+                    method: "POST",
+                    body: JSON.stringify(serverPayload),
+                })
+                const json = await response.json();
+                setServerReponse(json);
+            } catch {
+                alert("Foirax");
                 router.push("/");
                 return;
             }
@@ -87,7 +108,7 @@ export default function ItineraryPage() {
                 </div>
                 <div className="w-1/3 flex flex-col">
                     <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
-                        <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => (console.log(value), setClientSidePayload({...clientSidePayload, addresses: value}))} className="pt-2"/>
+                        <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => setClientSidePayload({...clientSidePayload, addresses: value})} className="pt-2"/>
                         <PointCriteriasComponent value={clientSidePayload.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
                         <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=""/>
                         <button onClick={() => {updateCriterias()}}>Update</button>

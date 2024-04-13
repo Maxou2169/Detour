@@ -121,7 +121,6 @@ const PointCriteriasComponent = ({ value , onChange } : PCriteriasComponentProps
           <option value="adult">Adulte</option>
           <option value="senior">Sénior</option>
         </select>
-        <p className="absolute right-2 bottom-1 text-gray-500 ">🔽</p>
         </div>
       </div>
 
