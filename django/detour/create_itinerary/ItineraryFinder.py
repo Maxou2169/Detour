@@ -69,7 +69,7 @@ class Evaluator():
         '''
             Returns if score1 is better than score2
         '''
-        return score1 <= score2
+        return score1 < score2
     
     def is_failing(self, score1 : float) -> bool:
         '''
@@ -175,7 +175,7 @@ class Evaluator():
             "point_evaluations" : 1,
             "activities_duration": 1,
             "must_have_element": 1,
-            "diversity": 1
+            "diversity": 10000
         }
         # Modified by the user
         ponderation = {
@@ -277,7 +277,7 @@ class ItineraryFinder():
 
         return point_choice
     
-    def find_itinerary(self) -> list[Point]:
+    def find_itinerary(self) -> list[DataPoint]:
         '''
             Returns the new itinerary
             The points are ordered by how they should be visited
@@ -290,14 +290,19 @@ class ItineraryFinder():
             - If not, we keep the old itinerary
             - We continue until we have no more changes 
         '''
+        print("Start")
         try:
             list_of_chosen_points : list[Point] = self.__initial_choice_of_points()
         except NotEnoughChoiceProvidedException as e:
             raise NotEnoughChoiceProvidedException(e)
-        
+        print("Chosen points")
+
+        i = 0
         evaluation : float = 1000 * INF
         has_changed : bool = True
         while has_changed:
+            has_changed = False
+            print(i)
             for idx, point in enumerate(list_of_chosen_points):
                 for neighbour in self.neighbours[point]:
                     copy = list_of_chosen_points.copy()
@@ -312,8 +317,9 @@ class ItineraryFinder():
                         # If the eval is still not optimal (meaning > INF), we keep looking
                         # if not self.evaluator.is_failing(copy_eval):
                         #     break
+            i += 1
         
-        return list_of_chosen_points
+        return [p.value for p in list_of_chosen_points]
 
 class OldItineraryFinder():
     def __init__(self, original_itinerary : Itinerary, points : list[DataPoint], criterias : dict) -> None:
