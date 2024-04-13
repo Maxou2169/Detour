@@ -22,11 +22,11 @@ const ItineraryMapComponent = ({ className, adresses, response }) => {
 
     // onChange sur response
     useEffect(() => {
-        const latStart = response.itinerary.geometry.coordinates[0][0];
-        const longStart = response.itinerary.geometry.coordinates[0][1];
+        const long_dep = response.itinerary.geometry.coordinates[0][0];
+        const lat_dep = response.itinerary.geometry.coordinates[0][1];
 
-        const latEnd = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][0];
-        const longEnd = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][1];
+        const long_arr = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][0];
+        const lat_arr = response.itinerary.geometry.coordinates[response.itinerary.geometry.coordinates.length - 1][1];
         
         const map = L.map("map").setView([lat_dep, long_dep], 13)
         mapRef.current = map;

@@ -9,6 +9,7 @@ import { ItineraryComponent } from "@/components/ItineraryComponent";
 import ItineraryCriteriasComponent from "@/components/ItineraryCriteriasComponent";
 import ItineraryMapComponent from "@/components/ItineraryMapComponent";
 import DropdownOnOffComponent from "@/components/DropdownOnOffComponent";
+import ShowPointItineraryComponent from "@/components/ShowPointItineraryComponent";
 
 import "@/app/globals.css"
 
@@ -71,19 +72,9 @@ export default function ItineraryPage() {
         })();
     }, [clientSidePayload]);
 
-    /**
-     * Triggers a redirect to make a new query to the backend and everything
-     */
-    const updateCriterias = () => {
-        if (clientSidePayload === undefined) {
-            return;
-        }
-        router.push(`/refresh?payload=${encodeURIComponent(JSON.stringify(clientSidePayload))}`);
-    }
-
     return (<div>
         {(serverResponse == undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
-            <div className="w-screen h-screen flex flex-row">
+            <div className="w-screen h-screen max-h-screen flex flex-row">
                 <div className="w-2/3">
                     <ItineraryMapComponent className="map" adresses={clientSidePayload.addresses} response={serverResponse} />
                 </div>
@@ -92,8 +83,10 @@ export default function ItineraryPage() {
                         <ItineraryComponent value={clientSidePayload.addresses} onChange={(value) => setClientSidePayload({...clientSidePayload, addresses: value})} className="pt-2"/>
                         <PointCriteriasComponent value={clientSidePayload.pointCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, pointCriterias: value})}/>
                         <ItineraryCriteriasComponent value={clientSidePayload.itineraryCriterias} onChange={(value) => setClientSidePayload({...clientSidePayload, itineraryCriterias: value})} className=""/>
-                        <button onClick={() => {updateCriterias()}}>Update</button>
                     </DropdownOnOffComponent>
+                    <div className="max-h-full h-full flex flex-col justify-evenly  w-5/6 gap-3 mx-auto mt-3 overflow-auto">
+                        {serverResponse.points.map((point, index) => <ShowPointItineraryComponent key={index} point={point} />)}
+                    </div>
                 </div>
             </div>
         )}
