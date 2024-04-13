@@ -38,6 +38,7 @@ interface ItineraryCriterias {
     number_of_points: number;
     temporal: number;
     distance: number;
+    activities_duration: number;
   };
 }
 
@@ -61,6 +62,7 @@ const itineraryCriteriasBuilder = () => {
       number_of_points: 1,
       temporal: 1,
       distance: 1,
+      activities_duration: 1,
     },
   };
 };

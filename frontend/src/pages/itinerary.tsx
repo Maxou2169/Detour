@@ -36,17 +36,21 @@ export default function ItineraryPage() {
     }
 
     useEffect(() => {
+        const stringPayload = getPayloadFromUrl(router.asPath, "payload");
+        if (stringPayload === null) {
+            router.push("/");
+        }
+
+        const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
+        setClientSidePayload(clientSidePayload);
+    }, [])
+
+    useEffect(() => {
         (async () => {
             try {
-                // Verify query paylaod exists or redirect to home
-                const stringPayload = getPayloadFromUrl(router.asPath, "payload");
-                if (stringPayload === null) {
-                    router.push("/");
+                if (clientSidePayload === undefined) {
+                    return;
                 }
-    
-                const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
-                setClientSidePayload(clientSidePayload);
-    
                 const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
                 console.log("AAA " +JSON.stringify(serverPayload));
                 const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
@@ -60,35 +64,12 @@ export default function ItineraryPage() {
                 const json = await response.json();
                 setServerReponse(json);
             } catch {
-                alert("Foirax");
+                alert("Erreur lors de la récupération des données");
                 router.push("/");
                 return;
             }
-
-            const clientSidePayload : ClientSideItinRequestPayloads = JSON.parse(stringPayload as string);
-            setClientSidePayload(clientSidePayload);
-
-            const serverPayload: ItineraryBackendRequestPayload = zip(clientSidePayload);
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-                method: "POST",
-                body: JSON.stringify(serverPayload),
-            });
-            const json = await response.json();
-            setServerReponse(json);
-        } catch (e) {
-            alert("Erreur lors de la récupération des données.");
-            console.log(e);
-            router.push("/");
-        }
-    };
-
-    useEffect(() => {
-        fetchData();
-    }, []);
+        })();
+    }, [clientSidePayload]);
 
     /**
      * Triggers a redirect to make a new query to the backend and everything
