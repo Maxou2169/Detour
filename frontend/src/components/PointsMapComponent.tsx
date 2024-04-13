@@ -69,7 +69,6 @@ const PointsMapComponent = ({ className, criterias }) => {
     const latitudeF = parseFloat(lat);
     const longitudeF = parseFloat(long);
     const markers = markersRef.current;
-    console.log(markers);
     markersRef.current.forEach(marker => map.removeLayer(marker));
     markersRef.current = [];
 
@@ -158,62 +157,41 @@ const PointsMapComponent = ({ className, criterias }) => {
       })
       .then((data) => {
         data.forEach((place) => {
-          let housingIcon;
           let interet = place.criterias.numerical_interest;
           let interet_etoile;
+          let housingIcon; // Because we are assigning it in a sub-block
             if (interet >= inter && interet >= valeurInteret) {
+              let path;
               switch (true) {
                 case interet >= 0.9:
-                  housingIcon = new L.Icon({
-                    iconUrl: '/s.png',
-                    iconSize: [50, 50],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -24],
-                  });
+                  path = '/s.png';
                   interet_etoile = 5;
                   break;
                 case (interet >= 0.85 && interet < 0.9):
-                  housingIcon = new L.Icon({
-                    iconUrl: '/vert.png',
-                    iconSize: [50, 50],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -24],
-                  });
+                  path = '/vert.png';
                   interet_etoile = 4;
                   break;
                 case (interet < 0.85 && interet >= 0.5):
-                  housingIcon = new L.Icon({
-                    iconUrl: '/jaune.png',
-                    iconSize: [50, 50],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -24],
-                  });
+                  path = '/jaune.png';
                   interet_etoile = 3;
                   break;
                 case (interet < 0.5 && interet >= 0.3):
-                  housingIcon = new L.Icon({
-                    iconUrl: '/orange.png',
-                    iconSize: [50, 50],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -24],
-                  });
+                  path = '/orange.png';
                   interet_etoile = 2;
                   break;
                 case interet < 0.3:
-                  housingIcon = new L.Icon({
-                    iconUrl: '/rouge.png',
-                    iconSize: [50, 50],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -24],
-                  });
+                  path= '/rouge.png';
                   interet_etoile = 1;
                   break;
-                default:
-                  // Cas par défaut, si aucun des cas ci-dessus n'est satisfait
-                  // Vous pouvez ajouter une action par défaut ici
-                  break;
               }
-              
+              if (path) {
+              housingIcon = new L.Icon({
+                  iconUrl: path,
+                  iconSize: [50, 50],
+                  iconAnchor: [12, 24],
+                  popupAnchor: [0, -24],
+                });
+              }
               const marker = L.marker(
                 [
                   place.location.coordinates.coordinates[1],
@@ -221,6 +199,7 @@ const PointsMapComponent = ({ className, criterias }) => {
                 ],
                 { icon: housingIcon }
               ).addTo(map);
+
               markersRef.current.push(marker);
               let tab = [];
               let daysOfWeekHTML = "";
@@ -293,14 +272,3 @@ const PointsMapComponent = ({ className, criterias }) => {
 };
 
 export default PointsMapComponent;
-
-/**
- *       <label htmlFor="avis">Choisissez l&quot;évaluation minimal:</label>
-      <select id="avis" name="avis" onChange={handleAvisChange}>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-      </select>
- */
