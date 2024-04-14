@@ -11,6 +11,8 @@ import ItineraryMapComponent from "@/components/ItineraryMapComponent";
 import DropdownOnOffComponent from "@/components/DropdownOnOffComponent";
 import ShowPointItineraryComponent from "@/components/ShowPointItineraryComponent";
 
+import Link from "next/link";
+
 import "@/app/globals.css"
 
 const FullPageLoadingComponent = () => {
@@ -77,6 +79,11 @@ export default function ItineraryPage() {
             <div className="w-screen h-screen max-h-screen flex flex-row">
                 <div className="w-2/3">
                     <ItineraryMapComponent className="map" adresses={clientSidePayload.addresses} response={serverResponse} />
+                    <Link href="/">
+                    <div className="absolute bottom-2 left-2 w-1/12 aspect-square shadow-sm flex" style={{zIndex: 1000}}>
+                        <Image src="/logo_square.png" alt="logo" fill={true} className="flex-grow w-full h-auto"/>
+                    </div>
+                    </Link>
                 </div>
                 <div className="w-1/3 flex flex-col">
                     <DropdownOnOffComponent title="Modifiez vos critères" className="" checked={false}>
