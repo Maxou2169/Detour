@@ -61,8 +61,8 @@ def get_points_mapping(request : HttpRequest) -> JsonResponse:
             print(search_radius, e)
             search_radius *= 1.1 # Up by ten % at each time
     
-    new_itinerary_waypoints : list[list[float]] = [point.location.coordinates["coordinates"] for point in itinerary_points] + user_defined_waypoints
-    new_itinerary_waypoints = sort_points_by_position_to_line(new_itinerary_waypoints, initial_itinerary["waypoints"])
+    new_itinerary_waypoints : list[list[float]] = [point.location.coordinates["coordinates"] for point in itinerary_points] + user_defined_waypoints[1:-1]
+    new_itinerary_waypoints = [user_defined_waypoints[0]] + sort_points_by_position_to_line(new_itinerary_waypoints, initial_itinerary["waypoints"]) + [user_defined_waypoints[-1]]
     new_itinerary = _get_itinerary(new_itinerary_waypoints)
 
     # Extraire les points de l'itinéraire
