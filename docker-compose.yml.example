@@ -1,0 +1,15 @@
+version: '3'
+
+services:
+  web:
+    image: detour
+    ports:
+      - "80:80"
+    environment:
+      - MONGO_URI=mongodb+srv://Ethan:ethan123@cluster0.6iktivc.mongodb.net/MA_BASE_DE_DONNEES
+      - ORS_API_KEY=5b3ce3597851110001cf62485dc0e066e71749ebbb47b822fd9f72f0
+      - SECRET_KEY=cBTuYFX9LMDoVpnYsV88WTzLQxKYFBrz7jzUR47RvLTA9MxJRfxUQBdgya10enSLCKP4c8
+      - DEBUG=False
+      - CORS_ALLOWED_ORIGIN_REGEX=.*
+      - PROJECT_URL=localhost
+      - NEXT_PUBLIC_API_URL="/api"

@@ -18,8 +18,8 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path("autocomplete_address/", include("autocomplete_address.urls")),
-    path("routing/", include("routing.urls")),
-    path("search_points/", include("search_points.urls")),
-    path("create_itinerary/", include("create_itinerary.urls"))
+    path("api/autocomplete_address/", include("autocomplete_address.urls")),
+    path("api/routing/", include("routing.urls")),
+    path("api/search_points/", include("search_points.urls")),
+    path("api/create_itinerary/", include("create_itinerary.urls"))
 ]

@@ -16,7 +16,10 @@ from dotenv import load_dotenv
 import os
 
 if "MONGO_URI" not in os.environ:
+    print("Loading .env file...")
     load_dotenv()
+else:
+    print("Using environment variables...")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,12 +29,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+b&*y+32%e&0jt+%-91ge1-1urh@-js0f-0sv9%e&g(^xhixj&'
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = bool(os.environ["DEBUG"] == "True")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    os.environ["PROJECT_URL"]
+]
 
 # Application definition
 
@@ -61,7 +66,7 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
-    ".*"
+    os.environ["CORS_ALLOWED_ORIGIN_REGEX"]
 ]
 
 ROOT_URLCONF = 'detour.urls'
