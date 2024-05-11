@@ -103,7 +103,7 @@ def search(request : HttpRequest) -> JsonResponse:
     if not _check_criterias_validity(request_content["criterias"]):
         return JsonResponse({"error": "Invalid criterias"}, status=400)
     
-    if len(request_content["criterias"]["tags"]) == 8:
+    if "tags" not in request_content["criterias"] or len(request_content["criterias"]["tags"]) == 8:
         del request_content["criterias"]["tags"] # All tags === no tags
 
 
