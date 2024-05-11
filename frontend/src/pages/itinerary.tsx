@@ -1,19 +1,20 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import dynamic from 'next/dynamic'
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { ClientSideItinRequestPayloads, ItineraryBackendRequestPayload, zip } from "@/data_structures/ItineraryBackendRequestPayload";
 import PointCriteriasComponent from "@/components/PointCriteriasComponent";
-import AutocompleteAddressComponent from "@/components/AutocompleteAddressComponents";
 import { ItineraryComponent } from "@/components/ItineraryComponent";
 import ItineraryCriteriasComponent from "@/components/ItineraryCriteriasComponent";
-import ItineraryMapComponent from "@/components/ItineraryMapComponent";
 import DropdownOnOffComponent from "@/components/DropdownOnOffComponent";
 import ShowPointItineraryComponent from "@/components/ShowPointItineraryComponent";
 
 import Link from "next/link";
 
 import "@/app/globals.css"
+
+const ItineraryMapComponent = dynamic(() => import('@/components/ItineraryMapComponent'), { ssr: false });
 
 const FullPageLoadingComponent = () => {
     return <div className="w-screen h-screen flex justify-center items-center bg-gray-200">
@@ -29,7 +30,7 @@ const FullPageLoadingComponent = () => {
 
 export default function ItineraryPage() {
     const router = useRouter();
-    const [serverResponse, setServerReponse] = useState<object>();
+    const [serverResponse, setServerReponse] = useState<any>();
     const [clientSidePayload, setClientSidePayload] = useState<ClientSideItinRequestPayloads>();
 
     const getPayloadFromUrl = (url: string, param: string) => {
@@ -52,7 +53,6 @@ export default function ItineraryPage() {
                 return;
             }
             const serverPayload : ItineraryBackendRequestPayload = zip(clientSidePayload);
-            console.log("AAA " +JSON.stringify(serverPayload));
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create_itinerary/`, {
                 headers: {
                     Accept: "application/json",
@@ -82,7 +82,7 @@ export default function ItineraryPage() {
         }
     
     return (<div>
-        {(serverResponse == undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
+        {(serverResponse === undefined || clientSidePayload === undefined) ? <FullPageLoadingComponent />: (
             <div className="w-screen h-screen max-h-screen max-w-screen flex flex-row">
                 <div className="w-2/3">
                     <ItineraryMapComponent className="map" adresses={clientSidePayload.addresses} response={serverResponse} />
@@ -102,7 +102,7 @@ export default function ItineraryPage() {
                         </div>
                     </DropdownOnOffComponent>
                     <div className="max-h-full h-full flex flex-col justify-evenly  w-5/6 gap-3 mx-auto mt-3 overflow-auto">
-                        {serverResponse.points.map((point, index) => <ShowPointItineraryComponent key={index} point={point} />)}
+                        {serverResponse.points.map((point : any, index : number) => <ShowPointItineraryComponent key={index} point={point} />)}
                     </div>
                 </div>
             </div>

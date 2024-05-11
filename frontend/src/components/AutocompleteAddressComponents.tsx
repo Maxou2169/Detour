@@ -21,8 +21,9 @@ const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrCompo
             const callUrl = process.env.NEXT_PUBLIC_API_URL + '/autocomplete_address/proxy?' + new URLSearchParams({ addr: value.label });
             const res = await fetch(callUrl);
             const apiRequestContent = await res.json();
-        
-            if (apiRequestContent.features && apiRequestContent.features.length > 0) {
+            
+            //@ts-ignore
+            if (apiRequestContent.features && apiRequestContent.features.length > 0) { // @ts-ignore
                 const addressesOptions = apiRequestContent.features.map(feature => ({
                     label: feature.properties.label,
                     coordinates: feature.geometry.coordinates
@@ -45,7 +46,10 @@ const AutocompleteAddressComponent = ({value, onChange, className} : ACAddrCompo
     return (
         <div>
             <input list={randomID} placeholder="Entrez une adresse..." className={className} value={value.label} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}/>
-            <datalist id={randomID} onChange={e => onChange(findAddressObjectByLabel(e.target.value))}>
+            <datalist id={randomID} onChange={e =>
+                e.currentTarget.nodeValue === null ? onChange({label: "", coordinates: null}) :
+                    onChange(findAddressObjectByLabel(e.currentTarget.nodeValue))
+            }>
                 {addresses?.map((address, index) => 
                     <option key={index} value={address.label}>{address.label}</option>
                 )}

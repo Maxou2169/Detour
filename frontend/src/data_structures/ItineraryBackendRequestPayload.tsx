@@ -1,4 +1,4 @@
-import { Address } from "@/app/autocomplete_address";
+import { Address } from "@/components/AutocompleteAddressComponents";
 import { ItineraryCriterias } from "@/components/ItineraryCriteriasComponent";
 import { PointCriterias } from "@/components/PointCriteriasComponent";
 

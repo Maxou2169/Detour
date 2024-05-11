@@ -47,7 +47,7 @@ const PresentationComponent= ({point} : {point:Point}) =>{
     return (
       <div className='w-96'>
           <Card style={{ width: '100%'}}>
-            {point.media_url !== undefined && point.media_url !== "" ? 
+            {point.media_url !== null && point.media_url !== "" ? 
               <Card.Img variant="top" src={point.media_url} className="card-img-top"/> :
               null
             }

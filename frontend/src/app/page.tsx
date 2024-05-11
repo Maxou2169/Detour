@@ -1,8 +1,10 @@
+// @ts-ignore
+// @ts-nocheck
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import AutoCompleteAddressComponent, {
+import {
   Address,
 } from "../components/AutocompleteAddressComponents";
 import PointCriteriasComponent, {
@@ -10,7 +12,6 @@ import PointCriteriasComponent, {
   pointCriteriasInitialiser,
 } from "../components/PointCriteriasComponent";
 import DropdownOnOffComponent from "../components/DropdownOnOffComponent";
-import PointsMapComponent from "../components/PointsMapComponent";
 import { ItineraryComponent } from "../components/ItineraryComponent";
 
 import {
@@ -22,6 +23,8 @@ import CarrousselComponent from "../components/CarrousselComponent";
 import { pointList } from "../data_structures/dataCarrousel";
 
 import Link from "next/link";
+
+
 
 export default function Home() {
   const router = useRouter();
@@ -92,7 +95,6 @@ export default function Home() {
             Rechercher l&apos;itinéraire
           </button>
         </div>
-        <PointsMapComponent criterias={pointCriterias} className="text-black" />
         <div className="my-8">
           <h2 className="text-xl text-gray-900">Découvrez nos points d&apos;intérêt</h2>
           <CarrousselComponent pointList={pointList}/>

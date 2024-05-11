@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import PointCriteriasComponent from "../components/PointCriteriasComponent";
+import PointCriteriasComponent, { PointCriterias } from "../components/PointCriteriasComponent";
 import PointsMapComponent from "../components/PointsMapComponent";
 
 const CriteriasAndMapComponent = () => {
@@ -13,7 +13,7 @@ const CriteriasAndMapComponent = () => {
         criterias={criteria}
       />
       <PointCriteriasComponent
-        className=""
+        value={criteria as PointCriterias}
         onChange={setCriteria}
       />
     </div>

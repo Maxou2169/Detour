@@ -5,10 +5,13 @@ import { useRouter } from "next/router";
 export default function ItineraryPage() {
     const router = useRouter();
 
-    const getPayloadFromUrl = (url: string, param: string) => {
+    const getPayloadFromUrl = (url: string, param: string) : string => {
         const queryString = url.split("?")[1];
         const params = new URLSearchParams(queryString);
-        return params.get(param);
+        if (params.get(param) === null) {
+            return "";
+        }
+        return params.get(param) as string;
     }
 
     useEffect(() => {

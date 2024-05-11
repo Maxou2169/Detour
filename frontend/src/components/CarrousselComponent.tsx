@@ -6,8 +6,8 @@ const CarrousselComponent = ({ pointList }: { pointList: Point[] }) => {
   return (
     <div style={{display: 'flex', justifyContent: 'center'}}>
     <Carousel className="inline-flex items-center rounded-full">
-      {pointList.map(p =>
-        <Carousel.Item>
+      {pointList.map((p : Point, idx : number) =>
+        <Carousel.Item key={idx}>
           <PresentationComponent point={p}/>
           <Carousel.Caption>
           </Carousel.Caption>

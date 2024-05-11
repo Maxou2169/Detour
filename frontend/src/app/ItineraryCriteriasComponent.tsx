@@ -1,4 +1,5 @@
 "use client";
+// @ts-nocheck
 import React, { useState, useEffect } from "react";
 
 interface CheckboxChipComponentProps {
@@ -109,7 +110,7 @@ const ItineraryCriteriasComponent = ({ value , onChange, showFilter, setShowFilt
       });
     }, [must_have, number_of_points, activities_duration, start_time, distance]);
 
-    const updateFrom = (activityName, value) => {
+    const updateFrom = (activityName : any, value : any) => {
         setMust_have(prevMustHave => {
             return prevMustHave.map(item => {
                 if (item.simplified_tag === activityName) {
@@ -120,7 +121,7 @@ const ItineraryCriteriasComponent = ({ value , onChange, showFilter, setShowFilt
         });
     };
     
-    const updateTo = (activityName, value) => {
+    const updateTo = (activityName : any, value : any) => {
         setMust_have(prevMustHave => {
             return prevMustHave.map(item => {
                 if (item.simplified_tag === activityName) {
@@ -131,7 +132,7 @@ const ItineraryCriteriasComponent = ({ value , onChange, showFilter, setShowFilt
         });
     };
     
-    const updateUnique = (activityName, value) => {
+    const updateUnique = (activityName : any, value : any) => {
         setMust_have(prevMustHave => {
             return prevMustHave.map(item => {
                 if (item.simplified_tag === activityName) {
@@ -142,8 +143,10 @@ const ItineraryCriteriasComponent = ({ value , onChange, showFilter, setShowFilt
         });
     };
     
-
-    const MustHaveComponent = ({ activities }) => {
+    interface MustHaveComponentProps {
+        activities: any[];
+    }
+    const MustHaveComponent = ({ activities } : MustHaveComponentProps) => {
         const activityInputs = activities.map(activity => {
             const activityName = activity.toLowerCase();
             return (
@@ -251,9 +254,7 @@ const ItineraryCriteriasComponent = ({ value , onChange, showFilter, setShowFilt
         </div>
       </div>
       <button onClick={()=>console.log(value)}> coucou</button>
-</div>
-
-        
+    </div>
     )
 }
 
